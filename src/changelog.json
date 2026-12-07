@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.9.26",
+  "d": "2026-12-08",
+  "t": "Dwi Bahasa: Bahasa Melayu & English",
+  "n": [
+   "Permainan kini dalam Bahasa Melayu dan English. Pilih BM atau EN di penjuru menu hadapan dan setiap ayat bertukar serta-merta — menu, perlawanan, pertarungan tikam, Kembara, kad Kisah, sejarah senjata dan seluruh cerita Hikayat. Pilihan diingati.",
+   "Kali pertama dibuka, permainan bertanya bahasa pilihan anda.",
+   "Bilik perlawanan tidak lagi tersangkut pada \"menunggu rakan\" bila rakan sudah berada dalam bilik sebelum anda selesai menyertai.",
+   "Frasa sembang lobi dipaparkan dalam bahasa setiap pemain sendiri."
+  ],
+  "sha": "pending",
+  "run": null
+ },
+ {
   "v": "0.9.25",
   "d": "2026-11-24",
   "t": "Jurus Gemilang Boleh Digunakan",
@@ -7,8 +20,8 @@
    "Butang Jurus Gemilang di gelanggang kini menunjukkan nama jurus dan kekuncinya, contohnya \"Tiupan Serunai [6]\". Sebelum ini namanya tidak kelihatan dan ikon terletak di tepi, jadi butang itu nampak seperti hiasan.",
    "Semangat kini dibawa dari satu tikaman ke tikaman seterusnya dalam perlawanan yang sama, termasuk Semangat yang dikumpul semasa menangkis. Jurus yang memerlukan ⚡100 kini boleh dikumpul dan dilepaskan pada giliran menyerang. Perlawanan baharu bermula semula dari kosong."
   ],
-  "sha": "pending",
-  "run": null
+  "sha": "abf72cc",
+  "run": 45406032156
  },
  {
   "v": "0.9.24",

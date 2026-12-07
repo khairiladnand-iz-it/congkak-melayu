@@ -57,6 +57,7 @@ function wire(){
     else if(g==='prof')Prof.open();
     else if(g==='net')Net.show();
     else if(g==='hari')Harian.open();
+    else if(g==='akaun')Akaun.buka();
     else if(g==='kisah')Kisah.open();
     else if(g==='lobi'){try{localStorage.setItem('cm15lobi','1')}catch(x){}Lobi.open()}
     else if(g==='mus'){cfg.music=!cfg.music;saveCfg();Mus.sync();b.textContent=cfg.music?'🎵 Muzik':'🔇 Muzik'}
@@ -73,6 +74,7 @@ function wire(){
   document.getElementById('kisah').addEventListener('click',e=>Kisah.click(e));
   document.getElementById('lobi').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lbni'){e.preventDefault();Lobi.saveNick()}});
   document.getElementById('prof').addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.h==='closeprof'||t.id==='prof')return Prof.close();const pb=t.closest&&t.closest('[data-ptab]');if(pb){Prof.tab=pb.dataset.ptab;Prof.open();return}
+    if(t.closest&&t.closest('[data-h=akaun]'))return Akaun.buka();
     if(t.dataset&&t.dataset.h==='cloudon')return void Prof.cloudOn();
     if(t.dataset&&t.dataset.h==='cloudoff')return Prof.cloudOff();const sb=t.closest&&t.closest('[data-slot]');if(sb&&!sb.disabled){Prof.slot=+sb.dataset.slot;Snd.tone(520);Prof.open();return}
     const gb=t.closest&&t.closest('[data-gem]');if(gb&&!gb.disabled){Prof.pickGem(+gb.dataset.gem);Snd.chime()}
@@ -125,7 +127,7 @@ function init(){
   try{Log.init()}catch(e){console.error(e)}
   try{Istana.init()}catch(e){console.error(e)}
   try{Scr.init()}catch(e){console.error(e)}
-  Av.init();Prof.load();loadCfg();Prof.mini();Quest.roll();Prof.autoSync();Lobi.auto();
+  Av.init();Prof.load();loadCfg();Prof.mini();Quest.roll();Prof.autoSync();Akaun.init();Lobi.auto();
   document.getElementById('camp').addEventListener('click',e=>{const t=e.target;
     if(t.id==='camp'||(t.dataset&&t.dataset.h==='closecamp'))return Quest.closeCamp();
     const hb=t.closest&&t.closest('[data-chero]');if(hb)return Quest.setHero(+hb.dataset.chero);

@@ -28,6 +28,7 @@
    <g><ellipse cx="60" cy="24" rx="7" ry="14" transform="rotate(0 60 60)"/><ellipse cx="60" cy="24" rx="7" ry="14" transform="rotate(45 60 60)"/><ellipse cx="60" cy="24" rx="7" ry="14" transform="rotate(90 60 60)"/><ellipse cx="60" cy="24" rx="7" ry="14" transform="rotate(135 60 60)"/><ellipse cx="60" cy="24" rx="7" ry="14" transform="rotate(180 60 60)"/><ellipse cx="60" cy="24" rx="7" ry="14" transform="rotate(225 60 60)"/><ellipse cx="60" cy="24" rx="7" ry="14" transform="rotate(270 60 60)"/><ellipse cx="60" cy="24" rx="7" ry="14" transform="rotate(315 60 60)"/></g><circle cx="60" cy="60" r="14" fill="#7a1a24"/><path d="M70 60a10 10 0 1 1-6-9.2 8 8 0 1 0 6 9.2Z" fill="#e8c25a" stroke="none"/></g></svg>
   <div class="jawi" lang="ar" dir="rtl">چوڠكق ملايو</div>
   <button class="ver" id="ver" type="button" aria-controls="log" aria-expanded="false">Changelog</button>
+  <div class="lng" role="group" aria-label="Bahasa" translate="no"><button type="button" data-lang="ms" aria-pressed="true">BM</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
   <h1 class="ttl"><span>CONGKAK</span><span class="g">MELAYU</span></h1>
   <div class="sub">WARISAN AGUNG NUSANTARA</div>
   <svg class="keris" viewBox="0 0 300 24" aria-hidden="true"><path d="M4 12H112M188 12H296" stroke="#c9962e" stroke-width="1.6"/><path d="M118 12 q6 -8 12 0 t12 0 t12 0 t12 0 t12 0 l10 0" fill="none" stroke="#e8c25a" stroke-width="3" stroke-linecap="round"/><path d="M112 8h6v8h-6z M194 7l8 5-8 5z" fill="#e8c25a"/><circle cx="150" cy="12" r="0"/></svg>
@@ -54,7 +55,7 @@
    </div>
   </nav>
   <div class="qt">“Takkan Melayu hilang di dunia.”<small>HANG TUAH · LAKSAMANA MELAKA</small></div>
-  <div class="util"><button data-go="snd" id="snd">🔊 Bunyi</button><button data-go="mus" id="mus">🎵 Muzik</button><button data-go="full">⛶ Skrin Penuh</button></div>
+  <div class="util"><button data-go="akaun" id="akb" hidden>👤 Akaun</button><button data-go="snd" id="snd">🔊 Bunyi</button><button data-go="mus" id="mus">🎵 Muzik</button><button data-go="full">⛶ Skrin Penuh</button></div>
  </div>
 </section>
 
@@ -147,6 +148,13 @@
  <label>Gaya bertarung <select id="avp"><option value="seimbang">Seimbang</option><option value="penyerang">Penyerang</option><option value="bertahan">Bertahan</option><option value="laju">Laju</option></select></label>
  <div class="center"><button class="btn sm" id="avs">Simpan</button> <button class="btn sm" id="avx2">Batal</button></div></div>
 </div>
+<div class="ov" id="pilihlang" hidden translate="no">
+ <div class="panel lngp"><h2>Pilih Bahasa<small>Choose your language</small></h2>
+ <button class="btn" data-lang="ms" data-lpick="1">Bahasa Melayu</button>
+ <button class="btn" data-lang="en" data-lpick="1">English</button>
+ <p class="hint">Boleh ditukar bila-bila masa di muka hadapan · You can change this anytime on the main menu</p></div>
+</div>
+<div class="ov" id="akaun" hidden></div>
 <div id="toast" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>

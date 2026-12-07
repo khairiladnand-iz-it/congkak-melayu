@@ -10,10 +10,13 @@ Repo ini ialah **sumber kebenaran tunggal**. Artifact Claude hanyalah keluaran b
 
 1. **Jangan sekali-kali edit `dist/index.html`.** Ia dijana. Edit fail dalam `src/`, kemudian bina semula.
 2. Setiap perubahan mesti lulus `bash tools/test.sh` sebelum disiarkan.
-3. Semua teks yang dilihat pemain dalam **Bahasa Melayu**. Komen kod juga Melayu.
+3. Kod menulis teks pemain dalam **Bahasa Melayu** (bahasa sumber). Setiap teks baharu **mesti** ada
+   terjemahan Inggeris dalam `src/i18n/en.json` — `bash tools/test.sh` gagal jika tidak (lihat *Dwi bahasa*).
+   Komen kod kekal Melayu.
 4. Jangan tambah kebergantungan npm kepada keluaran. Ia mesti kekal satu fail yang boleh dibuka terus.
-   Satu pengecualian: `p2p.js` memuatkan Trystero melalui `import()` **hanya apabila pemain membuka
-   mod dalam talian**. Permainan mesti tetap berfungsi penuh tanpanya (tanpa internet, atau dalam artifact).
+   Pengecualian, semuanya melalui `import()` **hanya bila diperlukan**: PeerJS (`p2p.js`, mod dalam talian)
+   dan Firebase (`fb.js`, akaun dan pelayan dalam talian). Permainan mesti tetap berfungsi penuh tanpanya
+   (tanpa internet, dalam artifact, atau bila `src/firebase.json` kosong).
 
 ## Sejarah perubahan (WAJIB pada setiap siaran)
 
@@ -41,10 +44,55 @@ Berat model tiada dalam repo: `git clone --filter=blob:none --sparse https://git
 `sparse-checkout set bin/models/upconv_7_anime_style_art_rgb`, kemudian `W2X_MODELS=<folder itu>`. Jangan besarkan dua kali
 (skrip melangkau imej yang sudah besar). Seni baharu: besarkan dahulu sebelum dimasukkan.
 
+## Dwi bahasa (BM / EN)
+
+`src/js/i18n.js` (`I18N`, `TR()`), fail pertama dalam `JS_ORDER`. Kod **tidak** memanggil fungsi terjemahan
+untuk HTML: `MutationObserver` menukar setiap nod teks dan atribut (`title`, `placeholder`, `aria-label`, `alt`)
+yang padan dengan kamus `src/i18n/en.json` (Melayu → Inggeris, disuntik sebagai `I18N_EN`) sebelum skrin dilukis.
+Teks asal diingati, jadi kembali ke BM tidak perlu lukis semula. Pilihan: butang `.lng` (BM/EN) di menu hadapan,
+`#pilihlang` kali pertama (dilangkau bila `navigator.webdriver`), `?lang=en`, disimpan dalam `cm15lang`.
+
+Padanan: (1) tepat pada teras teks (emoji/tanda baca/ruang di hujung dikekalkan), (2) corak `#` = nilai berubah
+(`"Peringkat # terbuka"`, `"# mula dahulu"`; nilai dalam `#` diterjemah juga), (3) ayat bercantum dipecah pada
+` · `, ` — `, `. `, `: `. Corak menangkap `[^·]*` supaya corak pendek seperti `"# lawan #"` tidak menelan ayat bercantum.
+
+- **Teks baharu**: jalankan `python3 tools/i18n_extract.py` — ia menyenaraikan setiap rentetan dalam `src/`
+  (termasuk `${...}` → `#` dan `changelog.json`) yang tiada dalam `en.json` atau `abai.json` (bukan teks: kelas CSS,
+  nama khas yang sama dalam kedua-dua bahasa). Tambah terjemahan, kemudian ujian lulus.
+- Teks pemain sendiri (nick, sembang) dalam elemen `translate="no"`. Kanvas tiada DOM: guna `TR('teks')`.
+- Kamus dikunci pada **teks Melayu tepat**. Bila mengubah ayat Melayu, ubah kuncinya dalam `en.json` juga.
+- Istilah: biji = seeds, rumah ibu = storehouse, tikam = strike, tangkis = parry, Semangat = Spirit,
+  Jurus Gemilang = Glorious Technique, Kembara = Journey, Pangkat = Rank, sejarah/lagenda/dipertikai/rekaan =
+  History/Legend/Disputed/Fiction. "Hikayat", "congkak", "keris", "silat", gelaran (Bendahara, Laksamana dalam nama) kekal.
+- Diuji oleh `tests/i18ntest.js` (padanan), `tools/i18n_extract.py` (liputan, dalam `test.sh`) dan
+  `tests/i18n.py` (pelayar: setiap skrin + satu perlawanan penuh dalam EN, tukar balik ke BM; CI).
+
+## Akaun & pelayan dalam talian (Firebase)
+
+`src/js/fb.js` (`FB`) + `src/js/akaun.js` (`Akaun`, lapisan `#akaun`, butang `#akb` di `.util`). Konfigurasi dalam
+`src/firebase.json` (disuntik sebagai `FB_CONFIG`). **Kosong `{}` = dimatikan**: `#akb` tersembunyi, Store guna akaun
+Claude seperti dahulu, dalam talian guna PeerJS. Panduan penyediaan: `FIREBASE.md`; peraturan: `database.rules.json`.
+
+- Log masuk Google/Facebook (`FB.login`). Pemain tanpa akaun guna Anonymous; bila log masuk, akaun **dipaut**
+  (`linkWithPopup`) supaya UID kekal. Instagram tiada log masuk pihak ketiga — Akaun menyuruh guna Facebook.
+- `Store.kind==='fb'`: kemajuan di `users/<uid>/congkak` = `{d: JSON, t}`; gabung ikut nilai tertinggi (`Prof.merge`).
+  `cm15fb=1` memulihkan sesi semasa `Prof.autoSync`. Nick lalai = nama pertama akaun (jika lulus `Tapis`).
+- `Rm._init` memilih **Firebase dahulu** (`Rm.mode==='fb'`), kemudian P2P, kemudian bilik Claude. `FB._wrap(nama)`
+  meniru ruang nama bilik Claude: kehadiran `rooms/<n>/p/<peer>` (onDisconnect), mesej `rooms/<n>/m` (data sebagai
+  rentetan JSON — RTDB merosakkan tatasusunan bernull; pengirim memadam selepas 30 s).
+- **Dua perangkap yang sudah dibaiki**: (1) `pushPeers` tidak berjalan selagi tiada pendengar `onPeers`, jika tidak
+  senarai `joined` "habis" sebelum `Net.roomPeers` melanggan dan jabat tangan pahlawan tidak berlaku; (2) mesej yang
+  tiba sebelum topik dilanggan ditimbal (`tunda`), bukan dibuang. Dan dalam `Net`: selepas `await Rm.join`, jangan set
+  `stage='rmwait'` jika `this.open` sudah benar (rakan dikesan semasa join → dulu tersangkut "menunggu rakan").
+- Ujian: `tests/online.py` penguji 6/6b/7 melencongkan `gstatic.com/firebasejs/*` ke `tests/mock_firebase/`
+  (salinan per tab + delta `BroadcastChannel`; jangan guna localStorage untuk mock — ketinggalan antara proses).
+  Konteks ujian mesti `service_workers='block'`, jika tidak service worker memintas `import()` daripada laluan Playwright.
+
 ## Susunan `src/js` (susunan binaan penting — lihat `JS_ORDER` dalam `tools/build.py`)
 
 | Fail | Isi |
 |---|---|
+| `i18n.js` | `I18N`, `TR()` — dwi bahasa (fail pertama) |
 | `engine.js` | Peraturan congkak tulen, tiada DOM. `Rules.sow()` memulangkan `{b,ev,extra,cap,lap}` |
 | `ui.js` | HEROES, ELEM, SK, skrin, dan **Duel** (dipotong oleh build mengikut penanda komen) |
 | `new_a.js` | `DEF` tetapan lalai, `fixCfg()`, `SITE` |
@@ -56,9 +104,11 @@ Berat model tiada dalam repo: `git clone --filter=blob:none --sparse https://git
 | `prof.js`→`prog.js` | `Prof` (XP, biji permata, nick), `Store` (keupayaan `db`) |
 | `quest.js` | `CAMP` 16 peringkat Kembara, misi harian, lencana |
 | `music.js` | `Mus` muzik prosedural (asli, gamelan Kelantan, sape, rapa'i, suling) + `Snd` kesan bunyi |
+| `fb.js` | `FB` — Firebase Auth + Realtime Database; ruang nama bilik gaya Claude atas RTDB |
 | `p2p.js` | `P2P` — PeerJS (MIT) dibungkus menjadi ruang nama gaya bilik Claude; topologi bintang |
-| `net.js` | `Rm` (pilih P2P dahulu, jatuh balik ke keupayaan `room`), `Net`, kodek SDP |
+| `net.js` | `Rm` (Firebase → P2P → keupayaan `room`), `Net`, kodek SDP |
 | `lobi.js` | `Tapis` (tapisan bahasa), `FRASA`, `Lobi` (lobi awam) |
+| `akaun.js` | `Akaun` — skrin log masuk Google/Facebook |
 | `msg.js` | `Msg` — main melalui kod mesej, tanpa sambungan |
 | `istana.js` | Pemapar mini-3D Istana Melaka (kanvas 2D, tiada three.js) |
 | `latar.js` | `Latar` — poster pahlawan three.js di muka hadapan (berkongsi pemapar World) |

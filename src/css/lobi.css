@@ -150,3 +150,17 @@
 .kgi b{font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kgi small{font-size:.62rem;color:var(--kc)}
 @media(max-width:720px){.kgal{grid-template-columns:1fr}.kstory{font-size:.86rem}}
+
+/* ===== akaun pemain ===== */
+#akaun{z-index:80}
+#akaun .akn{max-width:400px;text-align:center}
+#akaun .akbtn{display:flex;flex-direction:column;gap:10px;margin:14px 0 8px}
+#akaun .akbtn .btn{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;min-height:46px}
+#akaun .akg{background:#fff;color:#222;border-color:#dadce0}
+#akaun .akf{background:#1877f2;color:#fff;border-color:#1877f2}
+#akaun .aknota{font-size:12px;opacity:.75;margin:8px 0}
+#akaun .aknota a{color:inherit;text-decoration:underline}
+#akaun .akp{display:flex;align-items:center;gap:12px;justify-content:center;margin:12px 0}
+#akaun .akp img,#akaun .akp i{width:52px;height:52px;border-radius:50%;object-fit:cover;font-style:normal;font-size:30px;line-height:52px;background:rgba(0,0,0,.2)}
+#akaun .akp div{text-align:left}#akaun .akp b{display:block;font-size:17px}#akaun .akp small{opacity:.75}
+#akaun .akok{font-size:14px;margin:6px 0 14px}

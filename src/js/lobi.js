@@ -212,7 +212,7 @@ const Lobi={
     if(dg){
       let c=false;try{c=!!(this.ns&&this.ns.connected&&this.ns.connected())}catch(e){}
       dg.textContent=this.ready
-        ?[Rm.mode==='p2p'?'P2P':'Bilik Claude','ID '+String(this.me||'?').slice(0,6),
+        ?[Rm.mode==='fb'?'Pelayan':Rm.mode==='p2p'?'P2P':'Bilik Claude','ID '+String(this.me||'?').slice(0,6),
           this.count()+' dalam bilik',c?'bersambung':'menunggu rakan'].join(' · ')
         : '';
     }
@@ -229,11 +229,11 @@ const Lobi={
         hi=Number.isInteger(pr.h)&&HEROES[pr.h]?pr.h:0,
         meRow=p.isMe&&p.sameTab,wait=this.pend&&this.pend.peer===p.peer;
       return`<div class="lbp${meRow?' me':''}"><img src="${IMGS[hi]}" alt="">
-        <div class="lbi"><b>${this.esc(nm)}${p.guest?' <i class="tag">tetamu</i>':''}${meRow?' <i class="tag you">anda</i>':''}</b>
+        <div class="lbi"><b><span translate="no">${this.esc(nm)}</span>${p.guest?' <i class="tag">tetamu</i>':''}${meRow?' <i class="tag you">anda</i>':''}</b>
           <small><i class="lv">Lv ${lv}</i> ${this.esc(st)}</small></div>
         ${meRow?'':`<button class="btn sm${wait?' wait':''}" data-l="chal" data-p="${this.esc(p.peer)}"${wait||pr.st==='main'?' disabled':''}>${wait?'Menunggu…':'⚔️ Cabar'}</button>`}</div>`;
     }).join('');
-    if(rows.length<=1)h+='<p class="hnote">'+(Rm.mode==='p2p'
+    if(rows.length<=1)h+='<p class="hnote">'+(Rm.mode==='p2p'||Rm.mode==='fb'
       ?'Belum ada pemain lain dalam lobi. Kongsi pautan permainan ini — sesiapa sahaja boleh masuk, tanpa akaun.'
       :'Belum ada pemain lain. Kongsi pautan permainan ini dengan kawan — mereka perlu log masuk ke Claude dan dijemput ke halaman ini.')+'</p>';
     e.innerHTML=h;
@@ -242,7 +242,7 @@ const Lobi={
     const e=document.getElementById('lbch');if(!e)return;
     const stick=e.scrollTop+e.clientHeight>=e.scrollHeight-24;
     e.innerHTML=this.chat.length?this.chat.map(m=>{const f=FRASA[m.i]||FRASA[0];
-      return`<div class="lbm${m.me?' me':''}"><b>${this.esc(m.w)}</b><span><u>${f.e}</u>${this.esc(f.t)}</span></div>`}).join('')
+      return`<div class="lbm${m.me?' me':''}"><b translate="no">${this.esc(m.w)}</b><span><u>${f.e}</u>${this.esc(f.t)}</span></div>`}).join('')
       :'<p class="hnote">Belum ada mesej. Pilih frasa di bawah untuk menyapa.</p>';
     if(stick)e.scrollTop=e.scrollHeight;
   },

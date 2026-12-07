@@ -20,21 +20,29 @@ const LVMAX=50,STN=['atk','def','spd'],STL={atk:'Kuasa',def:'Tahan',spd:'Laju'};
    Storan pelayar sahaja tidak boleh dipercayai di dalam bingkai artifact (boleh kosong atau
    melontar ralat), jadi profil disimpan juga dalam storan akaun Claude bila ada. */
 const Store={
-  db:null,uid:'',on:false,tried:false,why:'storan pelayar ini sahaja',busy:null,
+  db:null,uid:'',on:false,tried:false,why:'storan pelayar ini sahaja',busy:null,kind:'',
   async init(){
     if(this.tried)return this.on;this.tried=true;
+    /* akaun Google/Facebook (Firebase) didahulukan bila disediakan */
+    if(typeof FB!=='undefined'&&FB.on()){
+      try{await FB.load();
+        if(FB.masuk()){this.kind='fb';this.on=true;this.why='akaun '+(FB.penyedia()==='facebook'?'Facebook':'Google')+' anda';return true}
+        this.why='pelayar ini sahaja (belum log masuk)';return false;
+      }catch(e){/* pelayan akaun tidak dapat dicapai: cuba akaun Claude di bawah */}
+    }
     try{
       if(typeof claude==='undefined'||!claude||typeof claude.use!=='function')return false;
       const db=await claude.use('db');if(!db){this.why='storan pelayar ini sahaja (belum log masuk)';return false}
       const u=await claude.use('user');if(!u){this.why='storan pelayar ini sahaja';return false}
       this.uid=await u.id();if(!this.uid)return false;
-      this.db=db;this.on=true;this.why='akaun Claude anda';
+      this.db=db;this.on=true;this.kind='claude';this.why='akaun Claude anda';
     }catch(e){this.on=false}
     return this.on;
   },
+  reset(){this.tried=false;this.on=false;this.kind=''},
   ref(){return this.db.collection('data/users/'+this.uid).doc('congkak')},
-  async get(){if(!this.on)return null;try{const d=await this.ref().get();return d&&d.exists?(d.data()||null):null}catch(e){return null}},
-  async put(o){if(!this.on)return false;try{await this.ref().set(o);return true}catch(e){return false}}
+  async get(){if(!this.on)return null;if(this.kind==='fb')return FB.simpanGet();try{const d=await this.ref().get();return d&&d.exists?(d.data()||null):null}catch(e){return null}},
+  async put(o){if(!this.on)return false;if(this.kind==='fb')return FB.simpanPut(o);try{await this.ref().set(o);return true}catch(e){return false}}
 };
 const Prof={
   d:{xp:0,w:0,g:0,gem:-1,gem2:-1,camp:0,cap:0,ko:0,chain:0,best:0,str:0,cur:0,seen:0,hariN:0,hariS:0,hariB:0,wpn:0},
@@ -44,6 +52,9 @@ const Prof={
   /* nama paparan untuk lobi dalam talian */
   nick(){
     if(this.nk)return this.nk;
+    /* log masuk: nama pertama akaun, jika sopan */
+    if(typeof FB!=='undefined'&&FB.masuk()){const f=FB.nama().split(/\s+/)[0].replace(/[^\p{L}\p{N}._-]/gu,'').slice(0,16);
+      if(f.length>=3&&!(typeof Tapis!=='undefined'&&Tapis.bad(f)))return f}
     let s='';try{s=localStorage.getItem('cm15nid')||''}catch(e){}
     if(!s){s=String(1000+(Math.random()*8999|0));try{localStorage.setItem('cm15nid',s)}catch(e){}}
     return 'Pahlawan'+s;
@@ -81,7 +92,7 @@ const Prof={
   },
   pack(){return Object.assign({},this.d,{day:this.day,nk:this.nk,v:2})},
   cloudKey:'cm15cloud',
-  cloudWanted(){try{return localStorage.getItem(this.cloudKey)==='1'}catch(e){return false}},
+  cloudWanted(){try{return localStorage.getItem(this.cloudKey)==='1'||localStorage.getItem('cm15fb')==='1'}catch(e){return false}},
   autoSync(){
     /* storan awan hanya bila pemain memintanya: elak halaman meminta log masuk tanpa sebab */
     if(this.cloudWanted())this.sync().catch(()=>{});
@@ -160,7 +171,11 @@ const Prof={
     else body=`<div class="road tall">${rows.map(g=>`<div class="rw${g.L<=L?' got':''}${g.gem?' ms':''}"><b>Lv ${g.L}</b><div>${this.perkHtml(g)}</div></div>`).join('')}</div>`;
     return`<div class="panel prof"><h2>Pangkat &amp; Ganjaran</h2>
     <div class="pf-head"><div class="pf-lv"><small>LEVEL</small><b>${L}</b></div><div class="pf-info"><h3>${esc(this.title(L))}</h3><div class="xpb"><i style="width:${p.pct}%"></i></div><small>${L>=LVMAX?'Pangkat tertinggi dicapai!':`${p.cur} / ${p.need} XP ke level ${L+1}`} · ${this.d.w} menang daripada ${this.d.g} perlawanan</small><small class="sv">💾 ${esc(Store.why)}</small></div></div>
-    <div class="cloud">${Store.on
+    <div class="cloud">${typeof FB!=='undefined'&&FB.on()
+      ?(Store.on&&Store.kind==='fb'
+        ?`<span>☁️ Kemajuan disimpan dalam akaun anda — kekal walaupun tukar peranti.</span><button class="btn sm" data-h="akaun">👤 Akaun</button>`
+        :`<span>💾 Kemajuan disimpan dalam pelayar ini sahaja. Log masuk dengan Google atau Facebook supaya ia tidak hilang.</span><button class="btn sm" data-h="akaun">👤 Log Masuk</button>`)
+      :Store.on
       ?`<span>☁️ Kemajuan disimpan dalam akaun Claude — kekal walaupun tukar peranti.</span><button class="btn sm" data-h="cloudoff">Matikan</button>`
       :`<span>💾 Kemajuan disimpan dalam pelayar ini sahaja. Kalau hang kosongkan data pelayar atau tukar peranti, ia hilang.</span><button class="btn sm" data-h="cloudon">☁️ Simpan ke akaun Claude</button>`}</div>
     <div class="ptab">${tabs.map(t=>`<button class="ptb${T===t[0]?' on':''}" data-ptab="${t[0]}">${t[1]}</button>`).join('')}</div>

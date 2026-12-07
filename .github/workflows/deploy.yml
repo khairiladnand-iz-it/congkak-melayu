@@ -53,6 +53,9 @@ jobs:
       - name: Jurus Gemilang & Semangat dibawa
         run: python3 tests/semangat.py
 
+      - name: Dwi bahasa (BM/EN) dalam pelayar
+        run: python3 tests/i18n.py
+
       - name: Penguji dalam talian (dua pemain, empat senario)
         continue-on-error: true      # runner perlahan boleh tersasar masa; jangan sekat penyiaran
         env:

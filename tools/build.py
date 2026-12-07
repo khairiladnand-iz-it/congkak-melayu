@@ -12,10 +12,10 @@ SRC  = os.path.join(ROOT, 'src')
 rd   = lambda *p: open(os.path.join(SRC, *p), encoding='utf-8').read()
 
 # ---------- susunan fail ----------
-JS_ORDER  = ['ikon', 'heroes2', 'new_a', 'prog', 'quest', 'harian', 'kisah', 'senjata', 'log',
+JS_ORDER  = ['i18n', 'ikon', 'heroes2', 'new_a', 'prog', 'quest', 'harian', 'kisah', 'senjata', 'log',
              'hk/data', 'hk/cerita', 'hk/avatar', 'hk/watak', 'hk/tempat', 'hk/peta',
-             '@snd', 'music', 'hist', 'p2p', 'net',
-             'lobi', 'msg', 'menufx', 'mobile', 'istana', 'world', 'latar', 'new_b', '@duel', 'hikayat', 'new_c']
+             '@snd', 'music', 'hist', 'fb', 'p2p', 'net',
+             'lobi', 'akaun', 'msg', 'menufx', 'mobile', 'istana', 'world', 'latar', 'new_b', '@duel', 'hikayat', 'new_c']
 CSS_ORDER = ['extra', 'menu', 'duel', 'lobi', 'hikayat']
 
 # ---------- sejarah perubahan: satu sumber (src/changelog.json) -> permainan + CHANGELOG.md ----------
@@ -117,6 +117,9 @@ def build(out, webp=True, write_chk=False, pwa=True):
     log = changelog()
     js = ("'use strict';\nconst ASSET=" + json.dumps({'box': box}) + ';\n'
           + 'const CHANGELOG=' + json.dumps(log, ensure_ascii=False) + ';\n'
+          + 'const I18N_EN=' + json.dumps(json.load(open(os.path.join(SRC, 'i18n', 'en.json'), encoding='utf-8')), ensure_ascii=False, separators=(',', ':')) + ';\n'
+          + 'const I18N_POLA=' + json.dumps(json.load(open(os.path.join(SRC, 'i18n', 'pola.json'), encoding='utf-8')), ensure_ascii=False) + ';\n'
+          + 'const FB_CONFIG=' + json.dumps(json.load(open(os.path.join(SRC, 'firebase.json'), encoding='utf-8'))) + ';\n'
           + 'const AVATAR=' + json.dumps(json.load(open(os.path.join(SRC, 'assets', 'watak.json'), encoding='utf-8'))) + ';\n'
           + rd('js', 'engine.js') + '\n' + head
           + 'const ART2_JSON=' + json.dumps(json.dumps(crops)) + ';\n'
@@ -139,6 +142,7 @@ def build(out, webp=True, write_chk=False, pwa=True):
         open(os.path.join(outdir, 'sw.js'), 'w', encoding='utf-8').write(
             rd('pwa', 'sw.js').replace('__VERSION__', ver))
         open(os.path.join(outdir, '.nojekyll'), 'w').close()
+        shutil.copy(os.path.join(SRC, 'privasi.html'), os.path.join(outdir, 'privasi.html'))
         print('  PWA: manifest + sw.js (versi %s) + 4 ikon' % ver)
     if write_chk:
         open(os.path.join(ROOT, 'tests', 'chk.js'), 'w', encoding='utf-8').write(js)

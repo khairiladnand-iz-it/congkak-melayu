@@ -16,6 +16,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
 PORT = 8801
 MOCK = open(os.path.join(ROOT, 'tests', 'mock_peerjs.js'), encoding='utf-8').read()
+MOCKFB = os.path.join(ROOT, 'tests', 'mock_firebase')
+# konfigurasi palsu: cukup untuk FB.on(); modul gstatic dilencongkan ke tests/mock_firebase/
+FBCFG = "() => { FB.cfg = {apiKey:'uji', authDomain:'uji.firebaseapp.com', databaseURL:'https://uji.firebasedatabase.app', projectId:'uji'}; P2P.avail = () => false; Akaun.init(); }"
+
+async def fb_route(pg):
+    async def h(route):
+        n = route.request.url.rsplit('firebase-', 1)[-1].replace('.js', '')
+        await route.fulfill(path=os.path.join(MOCKFB, n + '.js'), content_type='application/javascript',
+                            headers={'Access-Control-Allow-Origin': '*'})
+    await pg.route('https://www.gstatic.com/firebasejs/**', h)
 
 # bilik Claude tiruan: API ruang nama `room` keupayaan artifact, atas BroadcastChannel
 CLAUDE_SHIM = """
@@ -93,6 +103,12 @@ class Run:
 async def mk_page(ctx, login, real=False):
     pg = await ctx.new_page()
     pg.on('pageerror', lambda e: print('    [ralat js]', str(e)[:140]))
+    if login == 'fb':
+        await fb_route(pg)
+        await pg.goto(f'http://127.0.0.1:{PORT}/', wait_until='domcontentloaded', timeout=60000)
+        await pg.wait_for_timeout(int(2500 * float(os.environ.get('SLOW','1'))))
+        await pg.evaluate(FBCFG)
+        return pg
     if login:
         await pg.add_init_script(CLAUDE_SHIM)
     await pg.goto(f'http://127.0.0.1:{PORT}/', wait_until='domcontentloaded', timeout=60000)
@@ -122,7 +138,7 @@ async def wait_for(pg, expr, ms=9000, step=200):
 async def scenario(browser, label, login, viewport):
     r = Run(label)
     print(f'\n=== {label} ===')
-    ctx = await browser.new_context(viewport=viewport)
+    ctx = await browser.new_context(viewport=viewport, service_workers='block')
     A = await mk_page(ctx, login)
     B = await mk_page(ctx, login)
 
@@ -133,6 +149,8 @@ async def scenario(browser, label, login, viewport):
     ok = await wait_for(A, "() => Lobi.ready === true")
     r.chk(ok, 'lobi A menyambung')
     r.chk(await wait_for(B, "() => Lobi.ready === true"), 'lobi B menyambung')
+    if login == 'fb':
+        r.chk(await A.evaluate("() => Rm.mode === 'fb'"), 'laluan pelayan Firebase dipilih (bukan P2P)')
     r.chk(not await A.evaluate("() => !!Lobi.err"),
           'tiada ralat lobi' + (' -> ' + (await A.evaluate("() => Lobi.err") or '') if await A.evaluate("() => !!Lobi.err") else ''))
 
@@ -169,8 +187,11 @@ async def scenario(browser, label, login, viewport):
         r.chk(await wait_for(B, "() => Net.stage==='lobby' || Net.stage==='rmwait'", 9000),
               'B masuk bilik perlawanan')
         # INI pepijat sebenar: rakan dikesan tetapi handshake tidak berlaku
-        r.chk(await wait_for(A, "() => Net.stage==='lobby'", 15000),
-              'A melepasi "bersambung" ke pentas lobi perlawanan')
+        ok_l = await wait_for(A, "() => Net.stage==='lobby'", 15000)
+        if not ok_l:
+            print('    [nyahpepijat] A:', await A.evaluate("() => JSON.stringify([Net.stage, Net.role, Net.open, Net.tx, Rm.others().length, Rm.code, Rm.mode])"),
+                  ' B:', await B.evaluate("() => JSON.stringify([Net.stage, Net.role, Net.open, Net.tx, Rm.others().length, Rm.code])"))
+        r.chk(ok_l, 'A melepasi "bersambung" ke pentas lobi perlawanan')
         r.chk(await wait_for(A, "() => Net.peer && Net.peer.h >= 0", 15000),
               'A menerima pahlawan pilihan B (handshake joined)')
         r.chk(await wait_for(B, "() => Net.peer && Net.peer.h >= 0", 15000),
@@ -203,7 +224,7 @@ async def scenario(browser, label, login, viewport):
 async def share_code(browser, label, login):
     """Laluan kod perkongsian: hos buka bilik, tetamu masuk dengan kod."""
     r = Run(label); print(f'\n=== {label} ===')
-    ctx = await browser.new_context(viewport=DESK)
+    ctx = await browser.new_context(viewport=DESK, service_workers='block')
     A = await mk_page(ctx, login); B = await mk_page(ctx, login)
     await A.evaluate("() => { Net.show(); return Net.roomHost(); }")
     ok = await wait_for(A, "() => !!Rm.code", 9000)
@@ -226,13 +247,49 @@ async def share_code(browser, label, login):
     await ctx.close()
     return r
 
+async def akaun_fb(browser):
+    """Log masuk Google/Facebook (Firebase tiruan): pautan akaun tanpa nama, simpanan awan, pemulihan."""
+    r = Run('PENGUJI 7 — akaun Google/Facebook (Firebase tiruan)'); print(f'\n=== {r.label} ===')
+    ctx = await browser.new_context(viewport=PHONE, service_workers='block')
+    A = await mk_page(ctx, 'fb')
+    r.chk(await A.evaluate("() => !document.getElementById('akb').hidden"), 'butang Akaun kelihatan di muka hadapan')
+    await A.evaluate("() => document.getElementById('akb').click()")
+    r.chk(await wait_for(A, "() => !!document.querySelector('#akaun [data-ak=google]')", 6000), 'skrin akaun menunjukkan butang Google')
+    r.chk(await A.evaluate("() => !!document.querySelector('#akaun [data-ak=facebook]')"), 'skrin akaun menunjukkan butang Facebook')
+    # pengguna tanpa nama dahulu (seperti selepas bermain dalam lobi), kemudian dipaut
+    await A.evaluate("() => FB.pastikan()")
+    anon = await A.evaluate("() => FB.user.uid")
+    await A.evaluate("() => { Prof.d.xp = 777; Prof.d.w = 5; Prof.saveLocal(); document.querySelector('#akaun [data-ak=google]').click() }")
+    r.chk(await wait_for(A, "() => FB.masuk() && Store.on && Store.kind === 'fb'", 8000), 'log masuk Google berjaya dan storan awan aktif')
+    r.chk(await A.evaluate(f"() => FB.user.uid === '{anon}'"), 'akaun tanpa nama dipaut (UID kekal)')
+    r.chk(await wait_for(A, "async () => { const o = await FB.simpanGet(); return !!(o && o.xp === 777) }", 6000),
+          'kemajuan ditulis ke users/<uid>/congkak')
+    r.chk(await A.evaluate("() => document.getElementById('akb').textContent.includes('Khairil')"), 'butang Akaun menunjukkan nama')
+    r.chk(await A.evaluate("() => Prof.nick() === 'Khairil'"), 'nama lobi lalai daripada nama akaun')
+    # peranti kedua / pelayar dikosongkan: kemajuan dipulihkan daripada awan
+    await A.evaluate("() => { localStorage.removeItem('cm15p'); Prof.d.xp = 0; Prof.d.w = 0; Store.reset(); return Prof.sync() }")
+    r.chk(await wait_for(A, "() => Prof.d.xp === 777 && Prof.d.w === 5", 6000), 'kemajuan dipulihkan daripada akaun')
+    # log keluar
+    await A.evaluate("() => { Akaun.buka(); document.querySelector('#akaun [data-ak=keluar]').click() }")
+    r.chk(await wait_for(A, "() => !FB.masuk() && !Store.on", 5000), 'log keluar')
+    r.chk(await A.evaluate("() => Prof.d.xp === 777"), 'kemajuan kekal dalam pelayar selepas log keluar')
+    # ralat dipaparkan, bukan ditelan
+    await A.evaluate("() => { window.__mockTolak = 'auth/popup-closed-by-user'; Akaun.buka(); document.querySelector('#akaun [data-ak=facebook]').click() }")
+    r.chk(await wait_for(A, "() => (document.querySelector('#akaun .nerr')||{}).textContent === 'Log masuk dibatalkan.'", 5000), 'pop-up ditutup -> mesej dibatalkan')
+    # bahasa Inggeris
+    await A.evaluate("() => { window.__mockTolak = ''; I18N.set('en'); Akaun.paint() }")
+    r.chk(await wait_for(A, "() => document.querySelector('#akaun [data-ak=google] span').textContent === 'Continue with Google'", 4000), 'skrin akaun dalam bahasa Inggeris')
+    await A.evaluate("() => I18N.set('ms')")
+    await ctx.close()
+    return r
+
 async def real_trystero(browser):
     """Kenari: adakah Trystero sebenar (relay Nostr + WebRTC) menyambungkan dua tab?
     Kegagalan di sini BUKAN pepijat permainan — ia bermakna lapisan pengangkutan
     tidak berfungsi dalam persekitaran ini."""
     r = Run('PENGUJI 5 — PeerJS SEBENAR (PeerServer awam), kenari pengangkutan')
     print(f'\n=== {r.label} ===')
-    ctx = await browser.new_context(viewport=DESK)
+    ctx = await browser.new_context(viewport=DESK, service_workers='block')
     A = await mk_page(ctx, False, real=True)
     B = await mk_page(ctx, False, real=True)
     for p in (A, B):
@@ -257,11 +314,16 @@ async def main():
     runs = []
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        solo = os.environ.get('ONLY5')
+        solo = os.environ.get('ONLY5') or os.environ.get('ONLY6')
+        if os.environ.get('ONLY6'):
+            runs.append(await scenario(b, 'PENGUJI 6 — pelayan Firebase (tiruan), telefon', 'fb', PHONE))
         if not solo and not os.environ.get('ONLY4'): runs.append(await scenario(b, 'PENGUJI 1 — tanpa ID log masuk (P2P), desktop', False, DESK))
         if not solo and not os.environ.get('ONLY4'): runs.append(await scenario(b, 'PENGUJI 2 — dengan ID log masuk (bilik Claude), desktop', True, DESK))
         if not solo and not os.environ.get('ONLY4'): runs.append(await scenario(b, 'PENGUJI 3 — tanpa ID log masuk (P2P), telefon', False, PHONE))
         if not solo: runs.append(await share_code(b, 'PENGUJI 4 — kod perkongsian (P2P)', False))
+        if not solo and not os.environ.get('ONLY4'): runs.append(await scenario(b, 'PENGUJI 6 — pelayan Firebase (tiruan), telefon', 'fb', PHONE))
+        if not solo and not os.environ.get('ONLY4'): runs.append(await share_code(b, 'PENGUJI 6b — kod bilik melalui Firebase (tiruan)', 'fb'))
+        if not solo and not os.environ.get('ONLY4'): runs.append(await akaun_fb(b))
         if os.environ.get('REAL'):
             runs.append(await real_trystero(b))
         await b.close()

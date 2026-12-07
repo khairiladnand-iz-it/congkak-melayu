@@ -71,7 +71,13 @@ const Rm={
   async _init(){
     if(this.tried&&!this.ns&&this.why)return this.ns;
     this.tried=true;
-    /* laluan utama: P2P terus antara pelayar — tiada akaun, tiada pelayan */
+    /* laluan utama: pelayan Firebase (stabil pada data mudah alih; tiada WebRTC) */
+    if(typeof FB!=='undefined'&&FB.on()){
+      try{const ns=await FB.ns();if(ns){this.ns=ns;this.mode='fb';return ns}
+        this.why=FB.why||'Tidak dapat menyambung ke pelayan permainan.';
+      }catch(e){this.why=FB.why||'Tidak dapat menyambung ke pelayan permainan.'}
+    }
+    /* sandaran: P2P terus antara pelayar — tiada akaun, tiada pelayan */
     if(typeof P2P!=='undefined'&&P2P.avail()){
       try{const ns=await P2P.ns();
         if(ns){this.ns=ns;this.mode='p2p';return ns}
@@ -212,7 +218,7 @@ const Net={
     this.err='';this.busy=true;this.ui();
     try{const c=Rm.mkCode();this.tx='room';this.role='host';this.me=0;this.open=false;
       this.mine.h=HEROES[cfg.p[0]]&&cfg.p[0]<NBASE?cfg.p[0]:0;
-      await Rm.join(c,true);this.stage='rmwait';this.t0=Date.now();this.wtick()}
+      await Rm.join(c,true);/* rakan mungkin sudah dikesan semasa join: jangan undur dari pentas lobi */if(!this.open)this.stage='rmwait';this.t0=Date.now();this.wtick()}
     catch(e){this.err=e.message;this.stage='menu';this.tx=''}
     this.busy=false;this.ui();
   },
@@ -222,7 +228,7 @@ const Net={
     this.err='';this.busy=true;this.ui();
     try{this.tx='room';this.role='guest';this.me=1;this.open=false;
       this.mine.h=HEROES[cfg.p[0]]&&cfg.p[0]<NBASE?cfg.p[0]:1;
-      await Rm.join(c,false);this.stage='rmwait';this.t0=Date.now();this.wtick()}
+      await Rm.join(c,false);/* rakan mungkin sudah dikesan semasa join: jangan undur dari pentas lobi */if(!this.open)this.stage='rmwait';this.t0=Date.now();this.wtick()}
     catch(e){this.err=e.message;this.stage='menu';this.tx=''}
     this.busy=false;this.ui();
   },
@@ -231,11 +237,11 @@ const Net={
     this.err='';this.busy=true;this.stage='rmwait';this.ui();
     try{const c=Rm.clean(code);this.tx='room';this.role=host?'host':'guest';this.me=host?0:1;this.open=false;
       this.mine.h=HEROES[cfg.p[0]]&&cfg.p[0]<NBASE?cfg.p[0]:(host?0:1);
-      await Rm.join(c,!!host);this.stage='rmwait';this.t0=Date.now();this.wtick()}
+      await Rm.join(c,!!host);/* rakan mungkin sudah dikesan semasa join: jangan undur dari pentas lobi */if(!this.open)this.stage='rmwait';this.t0=Date.now();this.wtick()}
     catch(e){this.err=e.message;this.stage='menu';this.tx=''}
     this.busy=false;this.ui();
   },
-  p2p(){return Rm.mode==='p2p'},
+  p2p(){return Rm.mode==='p2p'||Rm.mode==='fb'},
   roomPeers(c){
     if(this.tx!=='room')return;
     const o=Rm.others();
@@ -322,7 +328,9 @@ const Net={
       +`</div>`      +`<div class="nsec${rmOn?' ok':''}"><h3>⚡ Bilik Pantas <small>perlu pelayan isyarat</small></h3>`
       +(rmOn?`<p class="hnote">Terus bersambung — tiada kod panjang, tidak perlu WiFi yang sama. Seorang tekan Cipta Bilik dan beritahu rakan <b>5 aksara</b> kod itu.</p>
         <div class="nbtn"><button class="btn" data-n="rmhost"${this.busy?' disabled':''}>🏠 Cipta Bilik</button><button class="btn" data-n="rmjoinui">🔗 Masukkan Kod</button></div>
-        <p class="hnote">${this.p2p()
+        <p class="hnote">${Rm.mode==='fb'
+          ?'Disambung melalui pelayan permainan — stabil pada data mudah alih dan WiFi. Tidak perlu log masuk; rakan hanya perlu buka pautan permainan yang sama.'
+          :this.p2p()
           ?'Sambungan terus antara pelayar melalui WebRTC. Tiada akaun, tiada pelayan — rakan hanya perlu buka pautan permainan yang sama.'
           :'Rakan perlu log masuk ke Claude dan dijemput ke halaman ini melalui menu <b>Share</b> (beri kebenaran mengedit). Pautan awam sahaja tidak mencukupi.'}</p>`
         :(Rm.tried?`<p class="nerr">${esc(Rm.why||'Tidak tersedia dalam paparan ini.')}</p>`:'<p class="hnote">Memeriksa saluran bilik…</p>'))

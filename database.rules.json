@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "congkak": {
+          ".validate": "newData.hasChildren(['d', 't']) && newData.child('d').isString() && newData.child('d').val().length < 100000"
+        }
+      }
+    },
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^[a-z0-9-]{1,40}$/)",
+        "p": {
+          "$peer": {
+            ".write": "auth != null && ((newData.exists() && newData.child('u').val() === auth.uid && (!data.exists() || data.child('u').val() === auth.uid)) || (!newData.exists() && (data.child('u').val() === auth.uid || data.child('t').val() < now - 3600000)))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['u', 'v', 't']) && newData.child('v').isString() && newData.child('v').val().length < 2000)"
+          }
+        },
+        "m": {
+          ".indexOn": ["ts"],
+          "$msg": {
+            ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (!newData.exists() && (data.child('u').val() === auth.uid || data.child('ts').val() < now - 600000)))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['u', 'f', 't', 'd', 'ts']) && newData.child('d').isString() && newData.child('d').val().length < 20000 && newData.child('t').isString() && newData.child('t').val().length < 16)"
+          }
+        }
+      }
+    }
+  }
+}

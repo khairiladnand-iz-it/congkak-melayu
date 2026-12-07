@@ -5,6 +5,17 @@ Dijana daripada `src/changelog.json` oleh `tools/build.py`. **Jangan edit fail i
 Satu versi = satu penyiaran ke GitHub Pages yang mengubah apa yang pemain terima.
 Penyiaran yang hanya menukar ujian atau CI tidak diberi versi; penyiaran yang gagal tidak dikira.
 
+## 0.9.26 — Dwi Bahasa: Bahasa Melayu & English
+
+_2026-12-08_
+
+- Permainan kini dalam Bahasa Melayu dan English. Pilih BM atau EN di penjuru menu hadapan dan setiap ayat bertukar serta-merta — menu, perlawanan, pertarungan tikam, Kembara, kad Kisah, sejarah senjata dan seluruh cerita Hikayat. Pilihan diingati.
+- Kali pertama dibuka, permainan bertanya bahasa pilihan anda.
+- Bilik perlawanan tidak lagi tersangkut pada "menunggu rakan" bila rakan sudah berada dalam bilik sebelum anda selesai menyertai.
+- Frasa sembang lobi dipaparkan dalam bahasa setiap pemain sendiri.
+
+<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+
 ## 0.9.25 — Jurus Gemilang Boleh Digunakan
 
 _2026-11-24_
@@ -12,7 +23,7 @@ _2026-11-24_
 - Butang Jurus Gemilang di gelanggang kini menunjukkan nama jurus dan kekuncinya, contohnya "Tiupan Serunai [6]". Sebelum ini namanya tidak kelihatan dan ikon terletak di tepi, jadi butang itu nampak seperti hiasan.
 - Semangat kini dibawa dari satu tikaman ke tikaman seterusnya dalam perlawanan yang sama, termasuk Semangat yang dikumpul semasa menangkis. Jurus yang memerlukan ⚡100 kini boleh dikumpul dan dilepaskan pada giliran menyerang. Perlawanan baharu bermula semula dari kosong.
 
-<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+<sub>sumber `abf72cc` · penyiaran [45406032156](https://github.com/khairiladnand-iz-it/congkak-melayu/actions/runs/45406032156)</sub>
 
 ## 0.9.24 — Lawan Komputer Lebih Adil
 
