@@ -18,7 +18,7 @@
 const FB = {
   V: '13.4.0',
   cfg: (typeof FB_CONFIG !== 'undefined' && FB_CONFIG) || {},
-  m: null, app: null, auth: null, db: null, user: null, why: '', loading: null, root: null,
+  m: null, app: null, auth: null, db: null, user: null, why: '', err: '', ready: false, loading: null, root: null,
   ubah: [],                                   /* pendengar perubahan akaun */
 
   /* dikonfigurasi? (src/firebase.json diisi; lihat FIREBASE.md) */
@@ -26,23 +26,33 @@ const FB = {
   url(n) { return 'https://www.gstatic.com/firebasejs/' + this.V + '/firebase-' + n + '.js' },
 
   async load() {
-    if (this.app) return this;
+    if (this.ready) return this;
     if (this.loading) return this.loading;
     if (!this.on()) { this.why = 'Akaun dalam talian belum disediakan.'; throw new Error(this.why) }
     this.loading = (async () => {
+      let tahap = 'muat';
       try {
         const [a, u, d] = await Promise.all(['app', 'auth', 'database'].map(n => import(/* webpackIgnore: true */ this.url(n))));
+        tahap = 'mula';
         this.m = Object.assign({}, a, u, d);
-        this.app = this.m.initializeApp(this.cfg);
+        /* cubaan kedua selepas ralat: guna semula aplikasi yang sudah dimulakan */
+        const ada = this.m.getApps ? this.m.getApps() : [];
+        this.app = ada.length ? ada[0] : this.m.initializeApp(this.cfg);
         this.auth = this.m.getAuth(this.app);
         this.db = this.m.getDatabase(this.app);
         this.m.onAuthStateChanged(this.auth, us => { this.user = us || null; this.kabar() });
         if (this.auth.authStateReady) await this.auth.authStateReady();
         this.user = this.auth.currentUser;
+        this.ready = true; this.err = '';
         return this;
       } catch (e) {
-        this.loading = null; this.app = null;
-        this.why = 'Pelayan akaun tidak dapat dimuatkan (perlu internet).';
+        this.loading = null;
+        /* simpan punca sebenar: dipaparkan kecil dalam skrin Akaun untuk diagnosis */
+        this.err = ((e && (e.code || e.name)) || 'Error') + ': ' + String((e && e.message) || e).slice(0, 160);
+        console.error('[FB] ' + tahap + ' gagal', e);
+        this.why = tahap === 'muat'
+          ? 'Pelayan akaun tidak dapat dimuatkan. Semak sambungan internet, atau matikan penyekat iklan untuk laman ini.'
+          : 'Akaun gagal dimulakan.';
         throw e;
       }
     })();
@@ -78,6 +88,7 @@ const FB = {
   },
   /* log masuk; pulangkan null jika berjaya atau mesej ralat (Melayu, diterjemah oleh I18N) */
   async login(k) {
+    this.err = '';
     try { await this.load() } catch (e) { return this.why }
     const [p, P] = this.provider(k);
     const cur = this.auth.currentUser;
@@ -107,6 +118,7 @@ const FB = {
       if (c === 'auth/operation-not-allowed') return 'Cara log masuk ini belum dihidupkan dalam Firebase.';
       if (c === 'auth/network-request-failed') return 'Tiada sambungan internet.';
       console.error('[FB] log masuk gagal', e);
+      this.err = (c || 'Error') + ': ' + String((e && e.message) || e).slice(0, 160);
       return 'Log masuk gagal. Cuba lagi sebentar nanti.';
     }
   },

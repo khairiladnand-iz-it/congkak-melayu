@@ -1785,5 +1785,7 @@
  "Bilik perlawanan tidak lagi tersangkut pada \"menunggu rakan\" bila rakan sudah berada dalam bilik sebelum anda selesai menyertai": "Match rooms no longer get stuck on \"waiting for a friend\" when your friend was already in the room before you finished joining",
  "Frasa sembang lobi dipaparkan dalam bahasa setiap pemain sendiri": "Lobby chat phrases are shown in each player's own language",
  "Dwi Bahasa: Bahasa Melayu & English": "Two Languages: Bahasa Melayu & English",
- "Akaun Pemain & Dalam Talian Melalui Pelayan": "Player Accounts & Online Play Through a Server"
+ "Akaun Pemain & Dalam Talian Melalui Pelayan": "Player Accounts & Online Play Through a Server",
+ "Pelayan akaun tidak dapat dimuatkan. Semak sambungan internet, atau matikan penyekat iklan untuk laman ini": "The account server couldn't be loaded. Check your internet connection, or turn off any ad blocker for this site",
+ "Akaun gagal dimulakan": "The account system failed to start"
 }

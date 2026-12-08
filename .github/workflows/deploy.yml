@@ -56,6 +56,12 @@ jobs:
       - name: Dwi bahasa (BM/EN) dalam pelayar
         run: python3 tests/i18n.py
 
+      - name: Kenari Firebase sebenar (muat SDK, tanpa log masuk)
+        continue-on-error: true
+        run: |
+          curl -sSI https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js | head -1
+          python3 tests/fbcanary.py
+
       - name: Penguji dalam talian (dua pemain, empat senario)
         continue-on-error: true      # runner perlahan boleh tersasar masa; jangan sekat penyiaran
         env:
