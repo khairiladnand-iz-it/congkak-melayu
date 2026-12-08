@@ -2,7 +2,7 @@
 const subs = [];
 const mk = (o) => Object.assign({ isAnonymous: true, displayName: null, photoURL: null, providerData: [] }, o);
 const auth = { currentUser: null, async authStateReady() {} };
-const set = u => { auth.currentUser = u; for (const f of subs) f(u) };
+const set = u => { auth.currentUser = u; window.__mockUid = u ? u.uid : null; for (const f of subs) f(u) };
 const rid = () => Math.random().toString(36).slice(2, 10);
 export function getAuth() { return auth }
 export function onAuthStateChanged(a, f) { subs.push(f); setTimeout(() => f(auth.currentUser), 0); return () => {} }

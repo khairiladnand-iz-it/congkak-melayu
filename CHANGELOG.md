@@ -5,6 +5,15 @@ Dijana daripada `src/changelog.json` oleh `tools/build.py`. **Jangan edit fail i
 Satu versi = satu penyiaran ke GitHub Pages yang mengubah apa yang pemain terima.
 Penyiaran yang hanya menukar ujian atau CI tidak diberi versi; penyiaran yang gagal tidak dikira.
 
+## 0.9.28 — Pemain Kelihatan dalam Lobi
+
+_2026-12-08_
+
+- Pemain lain kini kelihatan dalam senarai lobi dan kiraan dalam talian. Sebelum ini sembang sampai tetapi senarai pemain kosong.
+- Jika log masuk gagal, skrin Akaun menunjukkan punca sebenar supaya mudah dibaiki.
+
+<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+
 ## 0.9.27 — Akaun Pemain & Dalam Talian Melalui Pelayan
 
 _2026-12-08_
@@ -12,7 +21,7 @@ _2026-12-08_
 - Akaun Pemain: log masuk dengan Google atau Facebook supaya level, lencana dan kemajuan tidak hilang bila tukar telefon atau kosongkan pelayar. Kemajuan dalam pelayar digabungkan ke dalam akaun, tidak pernah ditimpa.
 - Lobi dan bilik perlawanan boleh disambungkan melalui pelayan permainan dan bukan lagi terus antara dua telefon, jadi ia berfungsi pada data mudah alih. Sambungan terus lama kekal sebagai sandaran.
 
-<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+<sub>sumber `0654f1d` · penyiaran [47986074182](https://github.com/khairiladnand-iz-it/congkak-melayu/actions/runs/47986074182)</sub>
 
 ## 0.9.26 — Dwi Bahasa: Bahasa Melayu & English
 

@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.9.28",
+  "d": "2026-12-08",
+  "t": "Pemain Kelihatan dalam Lobi",
+  "n": [
+   "Pemain lain kini kelihatan dalam senarai lobi dan kiraan dalam talian. Sebelum ini sembang sampai tetapi senarai pemain kosong.",
+   "Jika log masuk gagal, skrin Akaun menunjukkan punca sebenar supaya mudah dibaiki."
+  ],
+  "sha": "pending",
+  "run": null
+ },
+ {
   "v": "0.9.27",
   "d": "2026-12-08",
   "t": "Akaun Pemain & Dalam Talian Melalui Pelayan",
@@ -7,8 +18,8 @@
    "Akaun Pemain: log masuk dengan Google atau Facebook supaya level, lencana dan kemajuan tidak hilang bila tukar telefon atau kosongkan pelayar. Kemajuan dalam pelayar digabungkan ke dalam akaun, tidak pernah ditimpa.",
    "Lobi dan bilik perlawanan boleh disambungkan melalui pelayan permainan dan bukan lagi terus antara dua telefon, jadi ia berfungsi pada data mudah alih. Sambungan terus lama kekal sebagai sandaran."
   ],
-  "sha": "pending",
-  "run": null
+  "sha": "0654f1d",
+  "run": 47986074182
  },
  {
   "v": "0.9.26",

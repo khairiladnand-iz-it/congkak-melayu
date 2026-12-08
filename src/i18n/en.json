@@ -1787,5 +1787,10 @@
  "Dwi Bahasa: Bahasa Melayu & English": "Two Languages: Bahasa Melayu & English",
  "Akaun Pemain & Dalam Talian Melalui Pelayan": "Player Accounts & Online Play Through a Server",
  "Pelayan akaun tidak dapat dimuatkan. Semak sambungan internet, atau matikan penyekat iklan untuk laman ini": "The account server couldn't be loaded. Check your internet connection, or turn off any ad blocker for this site",
- "Akaun gagal dimulakan": "The account system failed to start"
+ "Akaun gagal dimulakan": "The account system failed to start",
+ "# dalam bilik": "# in room",
+ "bersambung": "connected",
+ "Pemain Kelihatan dalam Lobi": "Players Now Visible in the Lobby",
+ "Pemain lain kini kelihatan dalam senarai lobi dan kiraan dalam talian. Sebelum ini sembang sampai tetapi senarai pemain kosong": "Other players now appear in the lobby list and online count. Before this, chat arrived but the player list stayed empty",
+ "Jika log masuk gagal, skrin Akaun menunjukkan punca sebenar supaya mudah dibaiki": "If sign-in fails, the Account screen shows the actual cause so it's easier to fix"
 }

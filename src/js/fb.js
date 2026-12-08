@@ -165,7 +165,9 @@ const FB = {
     const tulisPres = () => {
       if (dead) return Promise.resolve();
       const v = { u: uid, v: JSON.stringify(mine), t: M.serverTimestamp() };
-      return M.onDisconnect(myRef).remove().then(() => M.set(myRef, v)).catch(e => console.error('[FB] kehadiran', e));
+      /* tulis DAHULU, kemudian daftar onDisconnect: peraturan hanya membenarkan pemadaman entri yang
+         wujud dan milik sendiri, jadi onDisconnect pada entri kosong ditolak (dulu kehadiran tidak pernah ditulis) */
+      return M.set(myRef, v).then(() => M.onDisconnect(myRef).remove()).catch(e => console.error('[FB] kehadiran', e));
     };
 
     /* mesej yang tiba sebelum pemanggil sempat melanggan topiknya disimpan, bukan dibuang

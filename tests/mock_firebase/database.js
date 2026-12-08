@@ -31,8 +31,21 @@ ch.onmessage = e => {
   else if (m.k === 'dump' && m.to === me) { for (const [p, v] of m.d) if (!store.has(p)) store.set(p, v); notify() }
 };
 ch.postMessage({ k: 'hai', from: me });
+/* peraturan database.rules.json bagi bilik (dipermudah): tulisan ditolak seperti pelayan sebenar */
+const DENY = () => Object.assign(new Error('PERMISSION_DENIED: Permission denied'), { code: 'PERMISSION_DENIED' });
+const boleh = (p, v) => {
+  const ks = parts(p), uid = window.__mockUid, now = Date.now();
+  if (!uid) return false;
+  if (ks[0] === 'users') return ks[1] === uid;
+  if (ks[0] !== 'rooms' || ks.length !== 4) return ks[0] === 'rooms' ? false : true;
+  const old = getAt(p);
+  if (ks[2] === 'p') return v != null ? (v.u === uid && (!old || old.u === uid)) : !!old && (old.u === uid || old.t < now - 3600000);
+  if (ks[2] === 'm') return v != null ? (!old && v.u === uid) : !!old && (old.u === uid || old.ts < now - 600000);
+  return false;
+};
 const write = (p, v) => {
   p = parts(p).join('/'); v = v == null ? null : stamp(v);
+  if (!boleh(p, v)) throw DENY();
   apply(p, v); ch.postMessage({ k: 'w', p, v }); notify();
 };
 let n = 0;
@@ -62,7 +75,7 @@ const read = r => { const s = special(r.path); return s !== undefined ? s : filt
 export async function get(r) { return new Snap(r.key, read(r)) }
 export async function set(r, v) { write(r.path, v) }
 export async function remove(r) { write(r.path, null) }
-export async function update(r, o) { for (const k in o) write(r.path + '/' + k, o[k]) }
+export async function update(r, o) { for (const k in o) { try { write(r.path + '/' + k, o[k]) } catch (e) {} } }
 export function push(r) { const k = pushId(); return { path: r.path + '/' + k, key: k } }
 export function onValue(r, f, opt) {
   let last;
@@ -80,7 +93,8 @@ export function onChildAdded(r, f) {
 /* onDisconnect: dijalankan bila tab ditutup (pagehide), atau bila ujian memanggil __mockPutus() */
 const od = new Map();
 export function onDisconnect(r) {
-  return { remove: async () => { od.set(r.path, null) }, cancel: async () => { od.delete(r.path) } };
+  /* pelayan menyemak peraturan pemadaman ketika onDisconnect didaftarkan */
+  return { remove: async () => { if (!boleh(r.path, null)) throw DENY(); od.set(r.path, null) }, cancel: async () => { od.delete(r.path) } };
 }
-window.__mockPutus = () => { for (const [p] of od) write(p, null); od.clear() };
+window.__mockPutus = () => { for (const [p] of od) { try { write(p, null) } catch (e) {} } od.clear() };
 addEventListener('pagehide', () => window.__mockPutus());
