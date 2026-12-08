@@ -67,7 +67,8 @@ export function push(r) { const k = pushId(); return { path: r.path + '/' + k, k
 export function onValue(r, f, opt) {
   let last;
   const l = () => { const v = read(r), j = JSON.stringify(v); if (j === last) return; last = j; f(new Snap(r.key, v)); if (opt && opt.onlyOnce) L.delete(l) };
-  L.add(l); setTimeout(l, 0);
+  /* SDK sebenar memanggil balik serta-merta bagi data dalam cache (.info/*): tiru supaya ralat susunan kod kelihatan */
+  L.add(l); if (special(r.path) !== undefined) l(); else setTimeout(l, 0);
   return () => L.delete(l);
 }
 export function onChildAdded(r, f) {

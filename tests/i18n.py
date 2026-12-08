@@ -81,7 +81,7 @@ async def main():
     httpd, bad, sisa = serve(), [], {}
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        c = await b.new_context(viewport={'width': 1280, 'height': 860})
+        c = await b.new_context(viewport={'width': 1280, 'height': 860}, service_workers='block')
         pg = await c.new_page()
         if os.environ.get('THREE_LOCAL'):
             await pg.route('**/three.min.js', lambda r: r.fulfill(path=os.environ['THREE_LOCAL'], content_type='application/javascript'))

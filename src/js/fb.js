@@ -155,11 +155,6 @@ const FB = {
       const v = { u: uid, v: JSON.stringify(mine), t: M.serverTimestamp() };
       return M.onDisconnect(myRef).remove().then(() => M.set(myRef, v)).catch(e => console.error('[FB] kehadiran', e));
     };
-    offs.push(M.onValue(M.ref(db, '.info/connected'), s => {
-      const was = live; live = s.val() === true;
-      if (live && !was) { tulisPres(); for (const f of connCb) f() }
-      if (was !== live) pushPeers();
-    }));
 
     /* mesej yang tiba sebelum pemanggil sempat melanggan topiknya disimpan, bukan dibuang
        (Rm.join melanggan 'm' hanya selepas bilik ini dipulangkan) */
@@ -203,6 +198,12 @@ const FB = {
       pushPeers();
     }));
 
+    /* dilanggan selepas pushPeers wujud: SDK sebenar boleh memanggil balik serta-merta (dulu ralat TDZ) */
+    offs.push(M.onValue(M.ref(db, '.info/connected'), s => {
+      const was = live; live = s.val() === true;
+      if (live && !was) { tulisPres(); for (const f of connCb) f() }
+      if (was !== live) pushPeers();
+    }));
     /* buang mesej lama bilik ini (peraturan membenarkan memadam mesej > 10 minit) */
     M.get(M.query(mRef, M.orderByChild('ts'), M.endAt(now() - 600000))).then(s => {
       const upd = {}; s.forEach(c => { upd[c.key] = null }); if (Object.keys(upd).length) return M.update(mRef, upd);
