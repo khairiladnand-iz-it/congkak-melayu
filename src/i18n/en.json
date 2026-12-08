@@ -1784,5 +1784,6 @@
  "Lobi dan bilik perlawanan boleh disambungkan melalui pelayan permainan dan bukan lagi terus antara dua telefon, jadi ia berfungsi pada data mudah alih. Sambungan terus lama kekal sebagai sandaran": "The lobby and match rooms can now connect through the game server instead of directly between two phones, so they work on mobile data. The old direct connection remains as a fallback",
  "Bilik perlawanan tidak lagi tersangkut pada \"menunggu rakan\" bila rakan sudah berada dalam bilik sebelum anda selesai menyertai": "Match rooms no longer get stuck on \"waiting for a friend\" when your friend was already in the room before you finished joining",
  "Frasa sembang lobi dipaparkan dalam bahasa setiap pemain sendiri": "Lobby chat phrases are shown in each player's own language",
- "Dwi Bahasa: Bahasa Melayu & English": "Two Languages: Bahasa Melayu & English"
+ "Dwi Bahasa: Bahasa Melayu & English": "Two Languages: Bahasa Melayu & English",
+ "Akaun Pemain & Dalam Talian Melalui Pelayan": "Player Accounts & Online Play Through a Server"
 }

@@ -1,1 +1,9 @@
-{}
+{
+  "apiKey": "AIzaSyC7EwKSanWJc1yG_UojmVCWMXTEqtltNrU",
+  "authDomain": "congkak-melayu.firebaseapp.com",
+  "databaseURL": "https://congkak-melayu-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "congkak-melayu",
+  "storageBucket": "congkak-melayu.firebasestorage.app",
+  "messagingSenderId": "27335014455",
+  "appId": "1:27335014455:web:d99bf8d6a6ee75c20227b2"
+}

@@ -103,6 +103,9 @@ class Run:
 async def mk_page(ctx, login, real=False):
     pg = await ctx.new_page()
     pg.on('pageerror', lambda e: print('    [ralat js]', str(e)[:140]))
+    if login != 'fb':
+        # senario P2P/Claude: jangan sentuh Firebase sebenar (konfigurasi produksi kini diisi)
+        await pg.route('https://www.gstatic.com/firebasejs/**', lambda r: r.abort())
     if login == 'fb':
         await fb_route(pg)
         await pg.goto(f'http://127.0.0.1:{PORT}/', wait_until='domcontentloaded', timeout=60000)

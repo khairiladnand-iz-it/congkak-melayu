@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.9.27",
+  "d": "2026-12-08",
+  "t": "Akaun Pemain & Dalam Talian Melalui Pelayan",
+  "n": [
+   "Akaun Pemain: log masuk dengan Google atau Facebook supaya level, lencana dan kemajuan tidak hilang bila tukar telefon atau kosongkan pelayar. Kemajuan dalam pelayar digabungkan ke dalam akaun, tidak pernah ditimpa.",
+   "Lobi dan bilik perlawanan boleh disambungkan melalui pelayan permainan dan bukan lagi terus antara dua telefon, jadi ia berfungsi pada data mudah alih. Sambungan terus lama kekal sebagai sandaran."
+  ],
+  "sha": "pending",
+  "run": null
+ },
+ {
   "v": "0.9.26",
   "d": "2026-12-08",
   "t": "Dwi Bahasa: Bahasa Melayu & English",
@@ -9,8 +20,8 @@
    "Bilik perlawanan tidak lagi tersangkut pada \"menunggu rakan\" bila rakan sudah berada dalam bilik sebelum anda selesai menyertai.",
    "Frasa sembang lobi dipaparkan dalam bahasa setiap pemain sendiri."
   ],
-  "sha": "pending",
-  "run": null
+  "sha": "5d1f272",
+  "run": 47943262355
  },
  {
   "v": "0.9.25",

@@ -87,6 +87,8 @@ async def main():
             await pg.route('**/three.min.js', lambda r: r.fulfill(path=os.environ['THREE_LOCAL'], content_type='application/javascript'))
         else:
             pass
+        # jangan sentuh Firebase produksi dari ujian
+        await pg.route('https://www.gstatic.com/firebasejs/**', lambda r: r.abort())
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(f'http://127.0.0.1:{PORT}/?lang=en', wait_until='domcontentloaded', timeout=60000)
