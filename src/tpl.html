@@ -9,12 +9,14 @@
 <meta name="color-scheme" content="dark">
 <!--PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Amiri:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Amiri:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /*CSS*/
 </style>
 </head>
-<body data-screen="menu">
+<body data-screen="menu" class="memuat">
+<div id="muat" role="status" aria-label="Memuatkan permainan"><div class="mjawi" lang="ar" dir="rtl" aria-hidden="true">چوڠكق ملايو</div><div class="mbiji" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <canvas id="ist" aria-hidden="true"></canvas>
 <canvas id="gl"></canvas>
 <div id="labels" aria-hidden="true"></div>
@@ -104,7 +106,7 @@
   <nav class="hatas"><button class="btn sm" data-hk="rumah">‹ Semua pahlawan</button> <button class="btn sm" data-hk="keluar">Menu</button></nav>
   <header class="hjk" id="hjkepala"></header>
   <div class="hpeta" role="group" aria-label="Peta perjalanan"><canvas id="hpcv" aria-hidden="true"></canvas><div class="hplap" id="hplap"></div>
-   <p class="pnota">Peta dipermudah. Tempat bertanda * ialah lokasi anggaran: sumber tidak menyatakannya dengan tepat.</p></div>
+   <p class="pnota">Peta dipermudah. Tempat bertanda * ialah lokasi anggaran: sumber tidak menyatakannya dengan tepat. Laluan, gunung dan lukisan tempat ialah tafsiran seni.</p></div>
   <div class="hjintro" id="hjintro"></div>
   <ol class="hperhentian" id="hph"></ol>
   <section class="hepilog" id="hepilog" hidden></section>

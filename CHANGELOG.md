@@ -5,6 +5,20 @@ Dijana daripada `src/changelog.json` oleh `tools/build.py`. **Jangan edit fail i
 Satu versi = satu penyiaran ke GitHub Pages yang mengubah apa yang pemain terima.
 Penyiaran yang hanya menukar ujian atau CI tidak diberi versi; penyiaran yang gagal tidak dikira.
 
+## 0.9.29 — Papan Lebih Kaya, Permainan Lebih Ringan
+
+_2026-12-23_
+
+- Papan 3D dicahayakan semula: songket kembali maroon dan emas, biji saga merah pekat, dan lubang mempunyai kedalaman. Bibir lubang dan badan papan kini bertatah emas.
+- Biji berguling di udara dan meninggalkan riak ketika mendarat. Tikam memercikkan bara, dan rumah ibu bersinar emas bila rampasan sampai.
+- Muka hadapan: poster kini menyusur perlahan supaya semua pahlawan kelihatan di sebelah menu, dengan kedalaman 3D antara watak hadapan dan belakang. Telefon mendapat ruang poster yang lebih tinggi.
+- Lebih ringan pada telefon: papan tidak dilukis semula bila tiada apa bergerak, dan ketajaman menyesuaikan diri jika telefon perlahan.
+- Peta Hikayat dilukis semula: garis pantai sebenar dalam gaya peta manuskrip lama, dengan lukisan kecil bagi setiap tempat dan warna tersendiri mengikut hikayat.
+- Selepas menang, pahlawan belayar dengan perahu mengikut laluan air ke perhentian seterusnya.
+- Muzik latar baharu: tenang dengan gambus dan seruling di menu, rancak dengan kulintang dan rebana dalam perlawanan, dan epik dalam Kembara serta Hikayat.
+
+<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+
 ## 0.9.28 — Pemain Kelihatan dalam Lobi
 
 _2026-12-08_
@@ -12,7 +26,7 @@ _2026-12-08_
 - Pemain lain kini kelihatan dalam senarai lobi dan kiraan dalam talian. Sebelum ini sembang sampai tetapi senarai pemain kosong.
 - Jika log masuk gagal, skrin Akaun menunjukkan punca sebenar supaya mudah dibaiki.
 
-<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+<sub>sumber `cfda251` · penyiaran [47992115213](https://github.com/khairiladnand-iz-it/congkak-melayu/actions/runs/47992115213)</sub>
 
 ## 0.9.27 — Akaun Pemain & Dalam Talian Melalui Pelayan
 

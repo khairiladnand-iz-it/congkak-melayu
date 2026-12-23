@@ -45,16 +45,18 @@
 #hik .hjk{display:flex;gap:1rem;align-items:center}
 #hik .hjk h2{font-size:clamp(1.4rem,5vw,2rem)}
 #hik .meta{margin:.35rem 0 0;color:var(--kabur);font-size:.94rem;display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:center}
-#hik .hpeta{position:relative;margin:1rem 0 0;border:1px solid var(--emas2);border-radius:6px;overflow:hidden;background:#0c141c}
+#hik .hpeta{position:relative;margin:1rem 0 0;border:1px solid var(--emas2);border-radius:6px;overflow:hidden;background:#12303a}
 #hik .hpeta canvas{display:block;width:100%;height:clamp(300px,62vw,460px)}
 #hik .hplap{position:absolute;inset:0 0 auto 0;height:clamp(300px,62vw,460px);pointer-events:none}
 #hik .pn{position:absolute;left:0;top:0;pointer-events:auto;margin:-14px 0 0 -14px;width:28px;height:28px;border-radius:50%;padding:0;
-  border:2px solid var(--emas2);background:#14202a;color:var(--kabur);font:700 .72rem/1 var(--f-tajuk);cursor:pointer;transition:opacity .4s,box-shadow .2s;display:grid;place-items:center}
-#hik .pn.selesai{background:var(--emas);border-color:var(--emas);color:#2a0a0e}
-#hik .pn.kini{border-color:var(--emas);color:var(--emas);box-shadow:0 0 0 4px rgba(232,194,90,.25);animation:hkDenyut 1.8s ease-in-out infinite}
+  border:2px solid #8a6a3a;background:radial-gradient(circle at 35% 28%,#efe0bb,#c9ae7c);color:#5a3a1c;box-shadow:0 2px 4px rgba(20,8,4,.5);font:700 .72rem/1 var(--f-tajuk);cursor:pointer;transition:opacity .4s,box-shadow .2s;display:grid;place-items:center}
+/* selesai = mohor lilin merah; kini = emas berdenyut; terkunci = kertas */
+#hik .pn::before{content:"";position:absolute;inset:-8px -4px}
+#hik .pn.selesai{background:radial-gradient(circle at 35% 28%,#d8424a,#8a1420 60%,#5a0a14);border-color:#f2cf6a;color:#ffe9b0}
+#hik .pn.kini{background:radial-gradient(circle at 35% 28%,#fff0b8,#e8b93e 60%,#b07c1c);border-color:#fff3c8;color:#4a0e16;box-shadow:0 0 0 4px rgba(255,220,120,.4),0 2px 6px rgba(20,8,4,.5);animation:hkDenyut 1.8s ease-in-out infinite}
 #hik .pn:disabled{cursor:default}
 @keyframes hkDenyut{50%{box-shadow:0 0 0 9px rgba(232,194,90,.06)}}
-#hik .pnota{margin:0;padding:.45rem .7rem;font-size:.84rem;color:var(--kabur);border-top:1px solid #2a3a44;background:#0e171f}
+#hik .pnota{margin:0;padding:.45rem .7rem;font-size:.84rem;color:var(--kabur);border-top:1px solid var(--emas2);background:#2a0910}
 #hik .hjintro{margin:1rem 0 1rem;font-size:1.1rem}
 #hik .hjintro p{margin:0 0 .6rem}
 #hik .hperhentian{list-style:none;margin:0;padding:0;position:relative}

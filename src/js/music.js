@@ -1,5 +1,7 @@
-/* ===== ARAHAN AUDIO: muzik gamelan & kesan bunyi (sintesis WebAudio, tiada fail audio) =====
-   Rantaian: alat -> bas (mus/sfx) -> [kering + dewan(convolver) + gema] -> pemampat -> keluar */
+/* ===== ARAHAN AUDIO =====
+   Muzik latar: tiga lagu asal bergelung (LAGU, dijana oleh tools/lagu.py): senja = menu, riang = perlawanan,
+   wira = Kembara dan Hikayat. Muzik silat ketika duel, leitmotif dan semua kesan bunyi disintesis di sini.
+   Rantaian: lagu -> lbus -> pemampat; alat -> bas (mus/sfx) -> [kering + dewan(convolver)] -> pemampat -> keluar */
 const Mus=(()=>{
   const SC=[0,1,3,7,8],ROOT=146.83;              /* pelog-ringkas pada D */
   const fr=d=>ROOT*Math.pow(2,(SC[((d%5)+5)%5]+12*Math.floor(d/5))/12);
@@ -187,140 +189,26 @@ const Mus=(()=>{
     o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(out(dest));
     [o,o2].forEach(x=>{x.start(t);x.stop(t+2)})}
 
-  /* ---------- gaya muzik ikut asal pahlawan (selari dengan indeks HEROES) ---------- */
+  /* ---------- gaya leitmotif ikut asal pahlawan (selari dengan indeks HEROES) ---------- */
   const HG=['asli','asli','asli','asli','asli','asli','asli','asli','asli','asli',
             'kelantan','asli','kelantan','asli','borneo','aceh','pantai','asli'];
-  let gy='asli';
   /* motif pendek setiap pahlawan: darjah tangga nada gaya mereka, diputar mengikut indeks */
   const MOTIF=[[7,9,10,11,10],[11,10,9,7,6,7],[4,7,9,8,7],[7,8,9,11,9,7],[4,6,7,9,11],[0,4,7,9,7],
                [7,9,11,9,8,7],[9,8,7,6,7],[4,5,7,8,7,5],[7,11,10,9,7],[0,2,3,5,3],[9,10,11,10,9,7],
                [5,4,3,2,0],[11,9,7,9,11],[0,2,4,2,0],[7,7,9,7,5,4],[9,7,5,4,7],[7,8,9,8,7,6,7]];
 
-  /* ---------- corak (16 langkah / bar) ---------- */
+  /* ---------- corak duel (16 langkah / bar) ---------- */
   const MEL={
-    menu:[[2,-1,-1,3,-1,4,-1,-1,3,-1,2,-1,0,-1,-1,-1],[0,-1,2,-1,3,-1,-1,-1,4,-1,3,-1,2,-1,-1,-1],
-          [5,-1,-1,4,-1,3,-1,-1,2,-1,3,-1,2,-1,-1,-1],[0,-1,-1,-1,2,-1,3,-1,2,-1,0,-1,-1,-1,-1,-1]],
-    game:[[0,-1,2,-1,3,-1,2,-1,0,-1,-1,-1,-2,-1,0,-1],[3,-1,4,-1,5,-1,4,-1,3,-1,2,-1,3,-1,-1,-1]],
-    kembara:[[0,-1,3,-1,4,-1,3,2,0,-1,2,-1,3,-1,-1,-1],[4,-1,5,-1,7,-1,5,4,3,-1,4,-1,2,-1,0,-1],
-             [2,-1,3,4,-1,5,-1,4,3,-1,2,-1,0,-1,-1,-1],[5,-1,7,-1,8,-1,7,5,4,-1,3,-1,2,-1,-1,-1]],
-    duel:[[5,-1,5,3,-1,4,5,-1,7,-1,5,4,3,-1,2,-1],[7,-1,7,5,-1,6,7,-1,9,-1,7,5,4,-1,3,-1]],
-    win:[[7,-1,7,-1,8,-1,9,-1,8,-1,7,-1,5,-1,-1,-1],[5,-1,7,-1,8,-1,7,-1,5,-1,4,-1,3,-1,-1,-1]]
+    duel:[[5,-1,5,3,-1,4,5,-1,7,-1,5,4,3,-1,2,-1],[7,-1,7,5,-1,6,7,-1,9,-1,7,5,4,-1,3,-1]]
   };
-  /* imbal: dua bonang berselang-seli */
-  const IMB=[0,-1,3,-1,2,-1,4,-1,3,-1,2,-1,0,-1,2,-1];
-  const M={menu:{bpm:66,vol:.9},game:{bpm:84,vol:.78},kembara:{bpm:96,vol:.86},
-           duel:{bpm:128,vol:1},win:{bpm:104,vol:.95}};
-  /* tempo: asli perlahan (66), inang (80), joget pantas (132); Aceh lebih rancak */
-  const GT={asli:{game:80,kembara:92,win:132},pantai:{game:76,kembara:86,win:110},borneo:{game:78,kembara:90,win:104},aceh:{game:96,kembara:108,win:120}};
-  /* penala paras setiap gaya (diukur: asli perlawanan -29.4, Borneo/Aceh -28.5, pantai -25.4,
-     Kelantan -23.4 LUFS). Sasaran ~-25 supaya bertukar pahlawan tidak mengejutkan telinga */
-  const GV={asli:1.55,borneo:1.45,aceh:1.45,pantai:1,kelantan:.9};
-  const LV=m=>{m=m||mood;return .55*M[m].vol*vol*(m==='game'||m==='kembara'?GV[gy]||1:1)};
-  const BPM=()=>mood==='menu'||mood==='duel'||!GT[gy]?M[mood].bpm:GT[gy][mood]||M[mood].bpm;
+  /* paras lagu setiap suasana (fail pada -18 LUFS) dan duel sintetik */
+  const M={menu:{l:'senja',v:.46},game:{l:'riang',v:.42},kembara:{l:'wira',v:.46},win:{l:'riang',v:.55},duel:{v:.55}},DBPM=128;
+  const LV=m=>M[m||mood].v*vol,LJ=()=>on&&mood!=='duel'?LV()*(1+.12*heat):0,DJ=()=>on&&mood==='duel'?LV():0;
   /* asli: i–iv–V–i, i–VI–V–i (Dm, Gm, A, Bb) */
   const CH=[[0,3,7],[5,8,12],[7,11,14],[0,3,7],[0,3,7],[-4,0,3],[7,11,14],[0,3,7]];
-  const MA=[[11,-1,-1,-1,-1,-1,10,9,10,-1,-1,-1,9,-1,8,-1],[7,-1,-1,-1,-1,-1,8,9,10,-1,9,-1,8,-1,7,-1],
-            [6,-1,-1,-1,7,-1,8,-1,6,-1,-1,-1,5,-1,4,-1],[7,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],
-            [4,-1,5,-1,6,-1,7,-1,9,-1,-1,-1,8,-1,7,-1],[5,-1,-1,-1,7,-1,9,-1,8,-1,7,-1,5,-1,-1,-1],
-            [6,-1,7,6,4,-1,-1,-1,5,-1,6,-1,4,-1,-1,-1],[2,-1,3,-1,4,-1,-1,-1,-1,-1,-1,-1,0,-1,-1,-1]];
-  /* panjang not = jarak ke not seterusnya dalam bar yang sama */
-  const len=(row,s)=>{let k=s+1;while(k<16&&row[k]===-1)k++;return k-s};
-  function lead(inst,row,s,t,q,v,deg){
-    const d=row[s];if(d===-1)return;const n=len(row,s),f=deg(d+7);
-    if(inst==='biola')biola(f,t,q*n*.96,v,null,n>=4&&(s===0||row[s-1]===-1)?deg(d+8):0);
-    else if(inst==='suling')suling(f,t,q*n*.95,v);
-    else if(inst==='serunai')serunai(f,t,q*Math.min(n,3)*.95,v);
-    else if(inst==='rebab')rebab(f*.5,t,q*n*.95,v);
-  }
-  /* gaya asli: menu (asli perlahan), game (inang ringan), kembara (lebih padu), win (joget) */
-  function stepAsli(t,s,b,m,q,H){
-    const c=CH[b%8].map(st12),row=MA[b%8];
-    if(m==='win'){ /* joget: rasa 3+3+2, akordion menghentak, biola berlari */
-      if(s===0||s===6||s===10)rebana('dum',t,.3);if(s===3||s===8||s===12||s===14)rebana('pak',t,.22);
-      if(s===0||s===6||s===10)akordion(c.map(f=>f*2),t,q*2.2,.014);
-      if(s%2===0)biola(fa(MA[(b+4)%8][s]>=0?MA[(b+4)%8][s]+7:[7,9,11,9][s/2%4]+0),t,q*1.8,.05);
-      if(s===0&&b%2===0)gong(ROOT/2,t,.26,3.5);return}
-    if(s===0&&b%2===0)gong(ROOT/2,t,m==='menu'?.26:.2,5);
-    if(m==='menu'){ /* asli: dum . . tung . . pak . dum . dum . pak . tung . */
-      if(s===0||s===8||s===10)rebana('dum',t,.22);if(s===6||s===12)rebana('pak',t,.16);if(s===3||s===14)rebana('tung',t,.08);
-      if(s===0)akordion(c,t,q*16,.012);
-      lead('biola',row,s,t,q,.05,fa);
-      if(s===4||s===12)petik(c[0]*.5,t,.05);
-    }else{ /* inang (game) / kembara */
-      const k=m==='kembara';
-      if(s===0||s===8||(k&&s===10))rebana('dum',t,k?.26:.2);if(s===4||s===12)rebana('pak',t,k?.2:.15);
-      if(s===3||s===7||s===14)rebana('tung',t,.08);if(k&&s%2===1)drum('tik',t,.04);
-      if(s===4||s===12)akordion(c,t,q*2.4,k?.013:.01);       /* hentakan akordion di luar rentak */
-      if(k||b%2===1)lead('biola',row,s,t,q,k?.05:.042,fa);   /* inang memberi ruang: biola setiap bar kedua */
-      else if(s===2||s===10)petik(c[(s/8)|0]*.5,t,.06);
-    }
-  }
-  /* gaya pantai (Mahsuri): suling menyanyi di atas petikan gambus dan rebana lembut */
-  function stepPantai(t,s,b,m,q,H){
-    const c=CH[b%8].map(st12),row=MA[b%8];
-    if(s===0&&b%2===0)gong(ROOT/2,t,.18,5);
-    if(s%4===0)petik(c[(s/4)%3]*.5,t,.06);if(s%4===2)petik(c[(((s/4)|0)+1)%3],t,.04);
-    if(s===0||s===8)rebana('dum',t,.16);if(s===12)rebana('pak',t,.12);
-    lead('suling',row,s,t,q,m==='kembara'?.1:.085,fa);
-    if(m==='win'&&s%4===0)biola(fa(row[s]>=0?row[s]+7:7),t,q*3.5,.04);
-  }
-  /* gaya Borneo (Santubong): ostinato sape pentatonik, gong, rebana jarang */
-  const OST=[0,2,4,2,5,4,2,4];
-  function stepBorneo(t,s,b,m,q,H){
-    if(s===0)gong(ROOT/2,t,.2,5);if(s===8)kempul(ROOT*.75,t,.12);
-    if(s%2===0)sape(fp(OST[(s/2)%8]+5+(b%4===3&&s>=8?2:0)),t,.07);
-    if(m!=='menu'&&(s===0||s===6||s===10))rebana('dum',t,m==='kembara'?.22:.16);
-    if(s===12)rebana('pak',t,.12);
-    if((b%2===1||m==='win')&&s%4===0)sape(fp([7,9,10,9][(s/4)%4]+3),t+q*.5,.05);
-  }
-  /* gaya Aceh (Malahayati): rapa'i bertingkah dan serunai */
-  function stepAceh(t,s,b,m,q,H){
-    if(s===0&&b%2===0)gong(ROOT/2,t,.24,4);
-    if(s%4===0)rebana('dum',t,.26);if(s%4===2)rebana('pak',t,.2);if(s%2===1&&m!=='menu')rebana('pak',t,.08);
-    if(s===14)rebana('tung',t,.1);
-    lead('serunai',MA[(b+2)%8],s,t,q,m==='kembara'?.07:.06,fa);
-    if(s===0&&b%4===0)rebab(ROOT,t,q*16,.03);
-  }
-  function step(t,s,b,m){
-    const q=60/BPM()/4,H=heat;
-    /* menu sentiasa asli; perlawanan mengikut gaya pahlawan (kelantan = gamelan asal di bawah) */
-    const g=m==='menu'?'asli':gy;
-    if(m!=='duel'&&g==='asli')return stepAsli(t,s,b,m,q,H);
-    if(m!=='duel'&&m!=='menu'&&g==='pantai')return stepPantai(t,s,b,m,q,H);
-    if(m!=='duel'&&m!=='menu'&&g==='borneo')return stepBorneo(t,s,b,m,q,H);
-    if(m!=='duel'&&m!=='menu'&&g==='aceh')return stepAceh(t,s,b,m,q,H);
-    if(m==='menu'){
-      if(s===0){gong(ROOT/2,t,.34,5.5);if(b%2===0)kempul(ROOT*.75,t+q*8,.16)}
-      if(s%2===0){const a=[0,2,3,2,4,3,2,1][(s/2+b)%8];bonang(fr(a+5),t,.07)}
-      const p=MEL.menu[b%4][s];if(p!==-1)suling(fr(p+5),t,q*3.4,.1);
-      if(s===8&&b%2===1)drum('dung',t,.16);
-      if(s===12&&b%4===3)petik(fr(0+3),t,.09);
-    }else if(m==='game'){
-      if(s===0)gong(ROOT/2,t,.24,4.5);
-      if(s===8)kempul(ROOT*.75,t,.12);
-      if(s===0||s===6||s===10)drum('dung',t,.2);
-      if(s===4||s===12||s===14)drum('tak',t,.16);
-      if(s%2===1)drum('tik',t,.05);
-      if(H>.3&&(s===3||s===11))drum('duk',t,.14*H);
-      if(IMB[s]!==-1)bonang(fr(IMB[s]+5),t,.055+ .02*H);
-      if(IMB[(s+8)%16]!==-1&&s%2===1)bonang(fr(IMB[(s+8)%16]+10),t,.03);
-      const p=MEL.game[b%2][s];if(p!==-1)suling(fr(p+5),t,q*3,.085)
-    }else if(m==='kembara'){
-      if(s===0)gong(ROOT/2,t,.3,5);
-      if(s===8)kempul(ROOT*.75,t,.16);
-      if(s===0||s===5||s===10)drum('dung',t,.26);
-      if(s===4||s===7||s===12)drum('tak',t,.2);
-      if(s%2===1)kerincing(t,.035,null);
-      const p=MEL.kembara[b%4][s];
-      if(p!==-1){saron(fr(p+5),t,.09,null,q*2.6);if(b%2===1)saron(fr(p+10),t,.045,null,q*1.6)}
-      if(s===6||s===14)serunai(fr(MEL.kembara[b%4][s===6?4:12]+5),t,q*2.2,.05)
-    }else if(m==='win'){
-      if(s===0){gong(ROOT/2,t,.34,5);bonang(fr(10),t,.1)}
-      if(s===0||s===4||s===8||s===12)drum('dung',t,.26);
-      if(s===2||s===6||s===10||s===14)drum('tak',t,.2);
-      if(s%2===1)kerincing(t,.05,null);
-      const p=MEL.win[b%2][s];if(p!==-1){saron(fr(p+5),t,.1);bonang(fr(p+10),t,.05)}
-    }else{ /* duel */
+  /* gelanggang tikam: gendang dan serunai silat */
+  function step(t,s,b){
+    const q=60/DBPM/4,H=heat;
       if(s===0||s===8)gong(ROOT/2,t,.3,2.2);
       if(s%4===0)drum('dung',t,.3+.08*H);
       if(s%4===2||s===7||s===15)drum('tak',t,.22+.07*H);
@@ -331,12 +219,37 @@ const Mus=(()=>{
       const p=MEL.duel[b%2][s];
       if(p!==-1)serunai(fr(p+5),t,q*1.7,.07+.025*H);
       if(H>.6&&s%4===1)saron(fr(MEL.duel[b%2][s-1]+10),t,.05*H)
-    }
+  }
+  /* ---------- lagu bergelung ----------
+     Data mampat disimpan; paling banyak dua lagu dinyahkod serentak (~15 MB setiap satu dalam ingatan).
+     Kedudukan diingati, jadi muzik perlawanan bersambung selepas duel dan bukan bermula semula. */
+  const L={};let kini=null,lbus=null;
+  function ambil(n){
+    const X=L[n]||(L[n]={pos:0});if(X.buf)return Promise.resolve(X.buf);if(X.janji)return X.janji;
+    const u=LAGU.u[n],bait=X.raw?Promise.resolve(X.raw):/^data:/.test(u)?Promise.resolve().then(()=>{const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer})
+      :Promise.resolve().then(()=>fetch(u)).then(r=>{if(!r.ok)throw new Error('muzik '+r.status);return r.arrayBuffer()});
+    return X.janji=bait.then(raw=>{X.raw=raw;return new Promise((ya,tak)=>{const p=ctx.decodeAudioData(raw.slice(0),ya,tak);if(p&&p.catch)p.catch(tak)})})
+      .then(b=>{X.buf=b;X.janji=null;X.guna=Date.now();
+        const ada=Object.keys(L).filter(k=>L[k].buf&&k!==n&&(!kini||kini.n!==k)).sort((a,b)=>L[a].guna-L[b].guna);while(ada.length>1)L[ada.shift()].buf=null;
+        return b},e=>{X.janji=null;throw e});
+  }
+  function henti(pudar){
+    if(!kini)return;const k=kini,X=L[k.n],T=LAGU.T[k.n],t=ctx.currentTime;kini=null;
+    if(k.s){X.pos=(k.dari+t-k.t0)%T;k.g.gain.cancelScheduledValues(t);k.g.gain.setTargetAtTime(0,t,pudar/3);k.s.stop(t+pudar*1.6)}
+  }
+  function main(pudar=1.2){
+    const n=on&&M[mood].l;if(!n){henti(.5);return}
+    if(kini&&kini.n===n)return;henti(pudar);const k=kini={n};
+    ambil(n).then(b=>{if(kini!==k)return;const X=L[n],T=LAGU.T[n],t=ctx.currentTime+.03,s=k.s=ctx.createBufferSource(),g=k.g=ctx.createGain();X.guna=Date.now();
+      s.buffer=b;s.loop=true;s.loopStart=LAGU.mula;s.loopEnd=LAGU.mula+T;k.dari=X.pos;k.t0=t;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+pudar);s.connect(g);g.connect(lbus);s.start(t,LAGU.mula+X.pos)},
+      ()=>{if(kini===k)kini=null}); /* tiada rangkaian: senyap, cuba lagi pada sentuhan atau suasana seterusnya */
   }
   function tick(){
     if(!on||!ctx)return;
     if(hT){const k=Math.min(1,(ctx.currentTime-hT)/10);heat=Math.max(0,heat*(1-k*.004))}
-    while(nt<ctx.currentTime+.35){step(nt,st,bar,mood);nt+=60/BPM()/4;if(++st>=16){st=0;bar++}}}
+    if(mood!=='duel')return;
+    while(nt<ctx.currentTime+.35){step(nt,st,bar);nt+=60/DBPM/4;if(++st>=16){st=0;bar++}}}
   function bus(){
     if(mst)return;
     const cmp=ctx.createDynamicsCompressor();
@@ -344,6 +257,7 @@ const Mus=(()=>{
     const air=ctx.createBiquadFilter();air.type='highshelf';air.frequency.value=5200;air.gain.value=2.5;
     cmp.connect(air);air.connect(ctx.destination);
     mst=ctx.createGain();mst.gain.value=0;mst.connect(cmp);
+    lbus=ctx.createGain();lbus.gain.value=0;lbus.connect(cmp); /* lagu sudah ada gemanya sendiri */
     sbus=ctx.createGain();sbus.gain.value=1;sbus.connect(cmp);
     /* kirim dewan: muzik + kesan bunyi berkongsi ruang yang sama */
     wet=ctx.createGain();wet.gain.value=LOW?.16:.26;
@@ -355,32 +269,24 @@ const Mus=(()=>{
   return{
     get on(){return on},get heatv(){return heat},
     /* naikkan ketegangan: 0..1, reda sendiri */
-    hot(x){heat=Math.max(heat,Math.min(1,+x||0));hT=ctx?ctx.currentTime:0;
-      if(on&&mst)mst.gain.setTargetAtTime(LV()*(1+.12*heat),ctx.currentTime,.6)},
+    hot(x){heat=Math.max(heat,Math.min(1,+x||0));hT=ctx?ctx.currentTime:0;this._paras(.6)},
     cool(){heat=0},
-    gain(v){vol=Math.max(0,Math.min(1.4,+v||0));
-      if(on&&mst)mst.gain.setTargetAtTime(LV(),ctx.currentTime,.3)},
+    gain(v){vol=Math.max(0,Math.min(1.4,+v||0));this._paras(.3)},
+    /* hala kedua-dua bas ke paras suasana semasa */
+    _paras(tc){if(!ctx||!mst)return;const t=ctx.currentTime;for(const[b,v]of[[lbus,LJ()],[mst,DJ()]]){b.gain.cancelScheduledValues(t);b.gain.setTargetAtTime(v,t,tc)}},
     start(){ /* mesti dipanggil selepas sentuhan pengguna */
-      if(!cfg.music||started&&on)return;if(!ac())return;
+      if(!cfg.music)return;if(on){if(!kini&&M[mood].l)main();return}if(!ac())return;
       try{ctx.resume&&ctx.resume()}catch(e){}
-      bus();
-      on=true;started=true;st=0;bar=0;nt=ctx.currentTime+.1;
-      clearInterval(timer);timer=setInterval(tick,90);
-      mst.gain.cancelScheduledValues(ctx.currentTime);
-      mst.gain.linearRampToValueAtTime(LV(),ctx.currentTime+1.5)},
-    stop(){if(!ctx||!mst)return;on=false;clearInterval(timer);
-      mst.gain.cancelScheduledValues(ctx.currentTime);mst.gain.setTargetAtTime(0,ctx.currentTime,.25)},
-    set(m){if(!M[m]||m===mood)return;const o=mood;mood=m;st=0;bar=0;
+      bus();on=true;started=true;st=0;bar=0;nt=ctx.currentTime+.1;
+      clearInterval(timer);timer=setInterval(tick,90);this._paras(.25);main(1.5)},
+    stop(){if(!ctx||!mst)return;on=false;clearInterval(timer);henti(.6);this._paras(.25)},
+    set(m){if(!M[m]||m===mood)return;const o=mood;mood=m;
+      if(o==='duel'||m==='duel')heat=m==='duel'?.35:0;
       if(!on||!ctx)return;
-      /* silang-pudar pendek supaya peralihan tidak mengejut */
-      mst.gain.cancelScheduledValues(ctx.currentTime);
-      mst.gain.setTargetAtTime(.1,ctx.currentTime,.12);
-      nt=ctx.currentTime+.45;
-      setTimeout(()=>{if(on&&mst)mst.gain.setTargetAtTime(LV(m),ctx.currentTime,.35)},260);
-      if(o==='duel'||m==='duel')heat=m==='duel'?.35:0},
-    /* gaya muzik ikut pahlawan i */
-    gaya(i){const g=HG[i]||'asli';if(g===gy)return;gy=g;if(mood!=='menu'&&mood!=='duel'){st=0;bar=0;if(on&&mst)mst.gain.setTargetAtTime(LV(),ctx.currentTime,.4)}},
-    get gy(){return gy},gayaOf:i=>HG[i]||'asli',
+      if(m==='duel'){st=0;bar=0;nt=ctx.currentTime+.35}
+      this._paras(.18);main(o==='duel'?.7:1.2)},
+    get suasana(){return mood},kedudukan:n=>L[n]?L[n].pos:0,get lagu(){return kini&&kini.s?kini.n:null},laguUntuk:m=>M[m]&&M[m].l||null,
+    gayaOf:i=>HG[i]||'asli',
     /* leitmotif pahlawan: motif pendek dalam alat gaya mereka */
     motif(i,v=.09){if(Snd.mute||!ac())return;const g=HG[i]||'asli',m=MOTIF[i%MOTIF.length],t=ctx.currentTime+.05,d=Mus.fx,q=.17;
       m.forEach((x,k)=>{const tt=t+k*q,last=k===m.length-1,dd=last?.9:q*1.05;
@@ -391,8 +297,8 @@ const Mus=(()=>{
         else biola(fa(x+7),tt,dd,v*.6,d,k===0?fa(x+8):0)});
       if(g==='asli')akordion(CH[0].map(st12),t,q*m.length+.6,.008,d)},
     /* tunduk muzik seketika supaya hentaman penting kedengaran (keutamaan campuran) */
-    duck(k=.45){if(!on||!mst||!ctx)return;const t=ctx.currentTime,base=LV()*(1+.12*heat);
-      mst.gain.cancelScheduledValues(t);mst.gain.setTargetAtTime(base*k,t,.012);mst.gain.setTargetAtTime(base,t+.14,.28)},
+    duck(k=.45){if(!on||!mst||!ctx)return;const t=ctx.currentTime;
+      for(const[b,v]of[[lbus,LJ()],[mst,DJ()]]){b.gain.cancelScheduledValues(t);b.gain.setTargetAtTime(v*k,t,.012);b.gain.setTargetAtTime(v,t+.14,.28)}},
     tick,sync(){if(cfg.music&&!cfg.mute)this.start();else this.stop()},
     sfx:{gong,kempul,bonang,saron,petik,drum,serunai,suling,rebab,kerincing,biola,akordion,rebana,sape},
     ac,noise,get ctx(){return ctx},get master(){return mst},

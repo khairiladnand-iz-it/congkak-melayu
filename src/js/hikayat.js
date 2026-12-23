@@ -165,7 +165,6 @@ const Hikayat = (() => {
     Lapis.tutup(); tutup(); Match._campNext = null; Match._hikNext = ctx;
     if (typeof Dock === 'function') Dock();
     Match.start();
-    if (Mus.gaya) Mus.gaya(H.h);
     Match.say(`${S.t}: ${HEROES[cfg.p[0]].n} berdepan ${S.l}. Tekan lubang yang bercahaya.`);
   }
 
@@ -229,12 +228,13 @@ const Hikayat = (() => {
   const sedangMain = () => Match.hik && Match.s && !Match.s.over;
   function lepas() { if (sedangMain()) Match.hik = null; pulih(); pulihP() }
   function buka(kekal) {
+    Mus.set('kembara'); /* lagu wira juga di halaman Hikayat */
     pasang(); if (!sedangMain()) { Quest.restore(); pulihP() }
     const o = document.getElementById('hik'); o.hidden = false;
     if (typeof ART2 !== 'undefined' && ART2.bg && !o.style.getPropertyValue('--hbg')) o.style.setProperty('--hbg', `url(${ART2.bg})`);
     if (!kekal) { lukisRumah(); ke('hrumah') }
   }
-  function tutup() { const o = document.getElementById('hik'); if (o) o.hidden = true; Lapis.tutup() }
+  function tutup() { const o = document.getElementById('hik'); if (o) o.hidden = true; Lapis.tutup(); if (Screen.cur === 'menu') Mus.set('menu') }
   function pulihP() { if (pBak) { cfg.p = pBak; pBak = null; if (typeof saveCfg === 'function') saveCfg() } }
 
   /* kemajuan disimpan dalam Prof (setempat + awan), satu kunci nombor bagi setiap hikayat */

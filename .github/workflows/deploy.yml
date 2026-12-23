@@ -50,6 +50,9 @@ jobs:
       - name: Hikayat Pahlawan dalam pelayar
         run: python3 tests/hikayat.py
 
+      - name: Muzik latar dalam pelayar
+        run: python3 tests/muzik.py
+
       - name: Jurus Gemilang & Semangat dibawa
         run: python3 tests/semangat.py
 

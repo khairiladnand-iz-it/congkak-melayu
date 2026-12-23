@@ -103,7 +103,7 @@ Claude seperti dahulu, dalam talian guna PeerJS. Panduan penyediaan: `FIREBASE.m
 | `senjata.js` | `SENJATA` 7 senjata pusaka (buka ikut level, kad sejarah bersumber) + `Senjata` |
 | `prof.js`→`prog.js` | `Prof` (XP, biji permata, nick), `Store` (keupayaan `db`) |
 | `quest.js` | `CAMP` 16 peringkat Kembara, misi harian, lencana |
-| `music.js` | `Mus` muzik prosedural (asli, gamelan Kelantan, sape, rapa'i, suling) + `Snd` kesan bunyi |
+| `music.js` | `Mus` pemain lagu latar + muzik duel dan leitmotif sintetik, `Snd` kesan bunyi |
 | `fb.js` | `FB` — Firebase Auth + Realtime Database; ruang nama bilik gaya Claude atas RTDB |
 | `p2p.js` | `P2P` — PeerJS (MIT) dibungkus menjadi ruang nama gaya bilik Claude; topologi bintang |
 | `net.js` | `Rm` (Firebase → P2P → keupayaan `room`), `Net`, kodek SDP |
@@ -164,6 +164,10 @@ penutup `b`, tempat `g`, watak `w`; `TEMPAT`/`DARAT` + `Peta` (kanvas 2D, laluan
 `WATAK` 54 watak sampingan, potret `AVATAR` daripada `src/assets/watak.json` (dijana `tools/watak_avatar.py` daripada roster
 pengguna `watak-roster.png`, `watak-roster2.png` (28 watak, lebih tajam, menimpa roster pertama), `watak-rajaabdullah_j.png`,
 `watak-kumpulan2.webp` (Adi Putera)), sandaran SVG `Avatar`. Latar `#hik` = `ART2.bg` (`--hbg`). Medalion avatar guna kelas `hav` — **bukan `av`**, yang bertembung dengan `.av img` pemilih pahlawan (bingkai kotak 72px).
+Peta (0.9.29): garis pantai sebenar `src/assets/pesisir.json` (Natural Earth, domain awam; jana dengan `tools/pesisir.mjs`, jangan edit tangan) → `DARAT`.
+`peta.js` membakar laut+darat sekali bagi setiap kamera (`bakar`), jadi jangan lukis `DARAT` setiap bingkai. Warna = `TEMA_H[id]`, lukisan tempat = `IKON_T[g]`
+(tempat baharu tanpa entri mendapat istana). Laluan mengikut `LAUT_NOD`/`LAUT_SAMBUNG` (Dijkstra); `hikayattest.js` menyemak setiap nod berada di air.
+Lukisan dan laluan ialah tafsiran seni dan dinyatakan begitu di bawah peta. Bingkai peta = kanvas: guna `tr()` untuk teks.
 Label: `sejarah`/`lagenda`/`pertikai`/**`rekaan`**; **setiap rekaan wajib ada penyataan `r`**. Narasi menambah suasana,
 **bukan fakta**; tiada dialog tokoh sebenar; setiap adegan memaparkan nota `DRAMA`.
 
@@ -218,6 +222,17 @@ paralaks = anjakan), nyiur dilukis pada separuh resolusi lalu dibesarkan. `perft
 
 **Jangan naikkan `World.fps`** tanpa sebab kukuh — ini permainan bergilir.
 
+**Lukis bila perlu** (0.9.29): `World.frame` melukis papan 30 fps hanya bila biji/kamera/kesan bergerak (`_dirty`, `tw`, `sig`),
+15 fps bila hanya cincin berdenyut, dan sekali sesaat bila tiada apa berubah. Kod yang mengubah papan di luar laluan biasa mesti
+menetapkan `World._dirty=true`. Bayang: `shadowMap.autoUpdate=false`; `pack()`/`build()` menetapkan `needsUpdate`.
+**Biji = InstancedMesh** satu bagi setiap bahan: `s.m` ialah `Object3D` kedudukan sahaja (tiada dalam adegan), `put()`/tween menetapkan
+`_sd`, `pack()` memindahkannya ke GPU. Mangkuk, bibir emas dan wajik juga instanced (147 → 24 panggilan lukis).
+`adapt()` menurunkan nisbah piksel bila telefon tidak mampu. `Match.render` menukar angka HUD sahaja (kad dibina semula bila kandungan berubah).
+
+**Warna dalam r128**: heks bahan TIDAK ditukar ke linear secara automatik — guna `World.lin(0x...)` (atau `look()` yang menukarnya sendiri),
+jika tidak warna jadi pucat. Bahan `toneMapped:false` dan pelorek Latar tidak perlu. Semak papan dalam potret DAN landskap bila mengubah lampu.
+Kesan: `fxInit` (220 percikan + 6 riak guna semula), `land()` mendarat, `boom()` tikam; `_in`/`kk` = anjakan kamera sinematik sementara.
+
 **three.js ialah r128** (CDN). API r130+ seperti `sheen:1`+`sheenColor` atau `thickness` memecahkan
 pelorek atau memberi amaran: `World.look()` memilih ikut `THREE.REVISION`. Dulu biji `mutiara`
 (Pantai Mahsuri, Peterana Tun Fatimah) menghentikan lukisan dan menyorokkan label jumlah.
@@ -226,17 +241,17 @@ pelorek atau memberi amaran: `World.look()` memilih ikut `THREE.REVISION`. Dulu 
 
 ## Audio
 
-Muzik disintesis (WebAudio, tiada fail). Menu ialah **Melayu Asli** (biola bercengkok, akordion,
-rebana; minor harmonik pada D; i–iv–V–i; 66 bpm). Perlawanan ikut **gaya pahlawan** (`HG`, selari
-dengan HEROES): `asli` (inang/joget), `kelantan` (gamelan pelog asal + rebab), `borneo` (sape),
-`aceh` (rapa'i + serunai), `pantai` (suling + gambus). Dalam Kembara gaya ialah lawan; selainnya
-pahlawan pemain (`Screen.go`). Duel kekal muzik silat. `Mus.motif(i)` memainkan leitmotif pahlawan
-(skrin VS, kad Kisah). `Snd.senjata(fx)` sepadan dengan `wFx`.
+Muzik latar (0.9.29) = tiga lagu asal bergelung dalam `src/assets/muzik/`, dijana oleh `tools/lagu.py` (numpy, scipy, ffmpeg; jangan edit MP3):
+`senja` = menu, `riang` = perlawanan biasa dan menang, `wira` = Kembara, Hikayat (halaman dan perlawanan). Pengguna menolak muzik asli/biola/akordion
+sintetik yang lama dan memilih pemetaan ini. Binaan web menyalin fail ke `dist/muzik/<nama>.<cincangan>.mp3` (dimuat bila perlu, cache `congkak-muzik`
+dalam `sw.js`); `--single` membenamkannya sebagai data URI. `LAGU={mula,T,u}`; gelung `[mula, mula+T]` dan fail ada lebihan di kedua-dua hujung.
+Paling banyak dua lagu dinyahkod serentak. Lagu berhenti ketika duel dan bersambung dari kedudukan yang sama.
+Duel kekal muzik silat sintetik (`step`). `Mus.motif(i)` memainkan leitmotif pahlawan dalam alat asal mereka (`HG`; skrin VS, kad Kisah).
+`Snd.senjata(fx)` sepadan dengan `wFx`.
 
-Campuran (skill build-game-audio-feedback): `Mus.duck()` menunduk muzik pada hentaman;
+Campuran: fail pada −18 LUFS, paras suasana dalam `M[..].v`; `Mus.duck()` menunduk lagu dan duel pada hentaman;
 `Snd._ok(kr)` mengehad 12 suara/100 ms untuk isyarat biasa, isyarat penting (`kr=true`) sentiasa lalu.
-Paras gaya ditala oleh `GV` (diukur dengan ebur128): semua gaya perlawanan −24.2 hingga −25.4 LUFS.
-**Ukur semula jika menambah gaya** — jangan teka paras. Diuji oleh `tests/audiotest.js`.
+Diuji oleh `tests/audiotest.js` dan `tests/muzik.py` (pelayar: lagu betul bagi setiap skrin, sambung selepas duel, satu fail).
 
 ## Latar 3D (muka hadapan)
 
@@ -244,6 +259,8 @@ Poster pahlawan (`ART2.bg`/`bg2`) dilukis oleh three.js dalam `latar.js`, bukan 
 melengkung, kamera beralih ikut tetikus (bertentangan arah, seperti skill orbit), dolly perlahan,
 kilauan foil, sinar cahaya, kelopak `InstancedMesh` dan debu 3D. Ia berkongsi pemapar `World`
 (`World.heroFrame` → `Latar.frame`); papan congkak **tidak** dilukis di menu.
+Desktop: `heroR.lf` = tepi kanan panel; `Latar.fitSisi` memuatkan poster pada ruang di sebelahnya dan menyusur perlahan. `Latar.dalam()` =
+peta kedalaman elips setiap watak untuk paralaks (kemas kini jika seni poster berubah). `#muat` = tirai pemuatan (`bukaTirai()`).
 `MenuFx.heroFit()` memberi `World.hero({..., ht})`: `ht` ialah ketinggian poster yang kelihatan
 (ruang di atas `.mwrap` pada telefon menegak; 1e6 pada desktop). **Jangan tolak panel ke bawah**:
 `smoke.py` mensyaratkan seluruh menu telefon muat tanpa tatal (tolakan 110px memecahkan CI). Telefon memuatkan

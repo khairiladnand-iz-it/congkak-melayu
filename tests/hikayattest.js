@@ -3,9 +3,9 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const R = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const hr = R('src/js/harian.js');
-const src = 'const AVATAR=' + R('src/assets/watak.json') + ';\n' + R('src/js/engine.js') + '\n' + hr.slice(hr.indexOf('const RNG'), hr.indexOf('const Harian'))
+const src = 'const PESISIR=' + R('src/assets/pesisir.json') + ';\nconst AVATAR=' + R('src/assets/watak.json') + ';\n' + R('src/js/engine.js') + '\n' + hr.slice(hr.indexOf('const RNG'), hr.indexOf('const Harian'))
   + ['data', 'cerita', 'avatar', 'watak', 'tempat'].map(n => R('src/hikayat/' + n + '.js')).join('\n')
-  + '\n;({Rules,AI,RNG,LABEL,JLAWAN,TAHAP,PROLOG,HIKAYAT,CERITA,WATAK,TEMPAT,DARAT,Avatar,avatarWatak})';
+  + '\n;({Rules,AI,RNG,LABEL,JLAWAN,TAHAP,PROLOG,HIKAYAT,CERITA,WATAK,TEMPAT,DARAT,LAUT_NOD,LAUT_SAMBUNG,Avatar,avatarWatak})';
 const X = vm.runInNewContext(src, { console, Math });
 const { Rules, RNG, LABEL, JLAWAN, TAHAP, HIKAYAT, CERITA, WATAK, TEMPAT, DARAT } = X;
 
@@ -67,7 +67,11 @@ for (const id in AV) chk(WATAK[id], `potret roster ${id} sepadan dengan watak`);
 chk(Object.keys(AV).length >= 50, 'potret chibi roster untuk hampir semua watak (' + Object.keys(AV).length + ')');
 chk(Object.keys(WATAK).length >= 50, 'avatar untuk semua watak sampingan (' + Object.keys(WATAK).length + ')');
 for (const k in TEMPAT) { const c = TEMPAT[k].c; chk(c[0] > 60 && c[0] < 125 && c[1] > -10 && c[1] < 40, `tempat ${k} dalam rantau peta`) }
-chk(DARAT.every(p => p.length >= 4), 'poligon darat sah');
+chk(DARAT.length > 100 && DARAT.every(p => p.length >= 4 && p.every(c => c[0] >= 39 && c[0] <= 161 && c[1] >= -26 && c[1] <= 56)), 'poligon darat sah');
+{ const dlm = (x, y) => DARAT.some(P => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d });
+  chk(dlm(102.4, 3.2) && dlm(101.9, 4.9) && dlm(112.4, -7.5) && dlm(118.8, 32), 'garis pantai: Semenanjung, Jawa dan China ialah darat');
+  for (const k in X.LAUT_NOD) chk(!dlm(...X.LAUT_NOD[k]), `nod laut ${k} berada di air`);
+  for (const [a, b] of X.LAUT_SAMBUNG) { chk(X.LAUT_NOD[a] && X.LAUT_NOD[b], `sambungan ${a}-${b} sah`) } }
 chk(rekaan >= 7, 'jurang sumber diisi rekaan yang dinyatakan (' + rekaan + ')');
 /* label tidak dinaikkan: tokoh yang dipertikai kekal dipertikai */
 const by = id => HIKAYAT.find(H => H.id === id);

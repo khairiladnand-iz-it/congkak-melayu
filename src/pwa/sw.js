@@ -4,15 +4,29 @@ const CACHE = 'congkak-' + V;
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
+/* muzik: nama fail membawa cincangan isi, jadi cache ini kekal merentas versi (tidak dimuat turun semula) */
+const MUZIK = __MUZIK__, CMUZIK = 'congkak-muzik';
+
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== CMUZIK).map(k => caches.delete(k))))
+    .then(() => caches.open(CMUZIK)).then(async c => {
+      const perlu = MUZIK.map(u => new URL(u, self.location).href);
+      for (const q of await c.keys()) if (!perlu.includes(q.url)) await c.delete(q);
+    })
+    .then(() => self.clients.claim())
+    /* selepas aktif, sediakan muzik untuk main di luar talian; kegagalan tidak menjejaskan apa-apa */
+    .then(() => { simpanMuzik() }));
 });
+
+async function simpanMuzik() {
+  const c = await caches.open(CMUZIK);
+  for (const u of MUZIK) try { if (!await c.match(u)) await c.add(u) } catch (e) {}
+}
 
 self.addEventListener('fetch', e => {
   const r = e.request;
@@ -37,7 +51,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
     if (res && (res.ok || res.type === 'opaque')) {
       const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(r, copy));
+      caches.open(url.pathname.includes('/muzik/') ? CMUZIK : CACHE).then(c => c.put(r, copy));
     }
     return res;
   }).catch(() => hit)));

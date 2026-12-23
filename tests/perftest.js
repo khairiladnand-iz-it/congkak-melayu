@@ -38,4 +38,8 @@ chk(MenuFx.fps===30,'kelopak menu dihadkan 30 fps: '+MenuFx.fps);
 {const src=Istana.frame.toString();
  chk(!/\.filter\s*=/.test(src),'Istana.frame tidak menetapkan ctx.filter setiap bingkai');
  chk(typeof Istana.bakeHills==='function'&&typeof Istana.bakeClouds==='function','awan & bukit dibakar ke kanvas tersembunyi');}
+/* biji berkumpulan dan bayang atas permintaan: jangan kembali kepada satu mesh setiap biji */
+chk(!/new THREE\.Mesh\(/.test(World.newSeed.toString()),'newSeed tidak mencipta mesh');
+chk(/InstancedMesh/.test(World.pack.toString()),'biji dilukis sebagai InstancedMesh');
+chk(/shadowMap\.autoUpdate=false/.test(World.init.toString()),'bayang tidak dikira setiap bingkai');
 console.log(ok?'PERF OK':'PERF FAILED');

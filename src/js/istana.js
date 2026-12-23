@@ -396,7 +396,9 @@ const Istana={
       g.fillStyle=this.mix('#6f6a86','#efd7ad',d);g.beginPath();g.moveTo(x+1,y-sc*.82);g.quadraticCurveTo(x+sc*.42,y-sc*.42,x+sc*.44,y-sc*.12);g.lineTo(x+1,y-sc*.1);g.fill()}
     /* barisan pokok di belakang istana */
     if(this.tre){const T=this.tre;g.globalAlpha=.95;g.drawImage(T.c,0,H0-T.hh+2,w,T.hh);g.globalAlpha=1;
-      if(night>.02){g.globalAlpha=night*.6;g.fillStyle='#070a1e';g.fillRect(0,H0-T.hh+2,w,T.hh);g.globalAlpha=1}}
+      if(night>.02){/* gelapkan pokok sahaja: dulu segi empat penuh, meninggalkan garis melintang di langit malam */
+        if(!T.n){const n=T.n=document.createElement('canvas');n.width=T.c.width;n.height=T.c.height;const q=n.getContext('2d');q.drawImage(T.c,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#070a1e';q.fillRect(0,0,n.width,n.height)}
+        g.globalAlpha=night*.6;g.drawImage(T.n,0,H0-T.hh+2,w,T.hh);g.globalAlpha=1}}
     /* --- ISTANA --- */
     const P=this.pal;
     if(P){

@@ -136,5 +136,10 @@ function init(){
   wire();document.getElementById('snd').textContent=cfg.mute?'🔇 Bunyi':'🔊 Bunyi';document.getElementById('mus').textContent=cfg.music?'🎵 Muzik':'🔇 Muzik';document.getElementById('dmus').textContent=cfg.music?'🎵':'🔇';
   const v=initView();World.build(cfg.n,cfg.wood);World.setSeedType(cfg.seed);World.sync(v);World.setState(v,new Set(),{});
   Screen.go('menu');
+  /* pelorek papan disediakan bila pelayar senggang, sementara pemain masih di menu */
+  setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>World.warm()),1600);
 }
+/* tirai pemuatan dibuka walaupun permulaan gagal, supaya mesej ralat kelihatan */
+const bukaTirai=()=>{document.body.classList.remove('memuat');const m=document.getElementById('muat');if(m){m.classList.add('siap');setTimeout(()=>m.remove(),700)}};
 try{init()}catch(err){Toast.show('Gagal mula: '+err.message);console.error(err)}
+bukaTirai();

@@ -2,8 +2,8 @@
 const Fx={pop(i,txt){const q=World.holeScreen(i),d=document.createElement('span');d.className='popup';d.textContent=txt;d.style.left=q.x+'px';d.style.top=q.y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}};
 const Screen={cur:'menu',
   go(n){for(const x of['menu','setup','match'])document.getElementById(x).hidden=x!==n;document.body.dataset.screen=n;this.cur=n;World.setMode(n);
-    /* muzik perlawanan ikut asal pahlawan: lawan dalam Kembara, pahlawan pemain selainnya */
-    if(n==='match'&&Mus.gaya)Mus.gaya((typeof Quest!=='undefined'&&Quest.bak!=null)?cfg.p[1]:cfg.p[0]);
+    /* kad dan dok meluncur masuk sekali; kelas dibuang supaya animasi sorak/aduh kad tidak terganggu */
+    if(n==='match'){const m=document.getElementById('match');m.classList.add('masuk');setTimeout(()=>m.classList.remove('masuk'),900)}
     Mus.set(n==='match'?((typeof Quest!=='undefined'&&Quest.bak!=null)?'kembara':'game'):'menu');MenuFx.set(n==='menu');
     if(typeof Lobi!=='undefined'&&Lobi.ready)Lobi.status(n==='match'?'main':'idle');
     if(n==='menu')document.getElementById('cont').hidden=!(Match.s&&!Match.s.over)}
@@ -44,11 +44,16 @@ const Match={
   resume(){this.view=this.s.b.slice();this.marks={};this.mount();Screen.go('match');this.render()},
   restyle(){if(this.s.busy)return false;this.mount();this.render();saveCfg();return true},
   card(p){const h=HEROES[cfg.p[p]],s=this.s,lab=this.online?(p===this.me?'Anda':'Lawan'):p===1&&cfg.vs==='ai'?`AI · ${LVL[cfg.lvl]}`:`Pemain ${p+1}`,lv=this.lvOf(p);
-    return`<div class="em"><img src="${IMGS[cfg.p[p]]}" alt=""></div><div class="nm"><b>${esc(h.n)}${elBadge(cfg.p[p],1)}${lv>0?`<i class="lvb">Lv ${lv}</i>`:''}</b><small>${esc(h.t)} · ${lab}${s.turn===p&&!s.over?' · giliran':''}</small></div><div class="sc"><s>BIJI</s>${this.view[Rules.store(s.n,p)]}</div>`},
+    return`<div class="em"><img src="${IMGS[cfg.p[p]]}" alt=""></div><div class="nm"><b>${esc(h.n)}${elBadge(cfg.p[p],1)}${lv>0?`<i class="lvb">Lv ${lv}</i>`:''}</b><small>${esc(h.t)} · ${lab}${s.turn===p&&!s.over?' · giliran':''}</small></div><div class="sc"><s>BIJI</s><em>${this.view[Rules.store(s.n,p)]}</em></div>`},
   mark(){World.setState(this.view,this.canSet(),this.marks)},
   render(){
     const s=this.s;this.mark();
-    for(const p of[0,1]){const e=document.getElementById('c'+p);e.innerHTML=this.card(p);e.classList.toggle('act',s.turn===p&&!s.over)}
+    /* setiap biji memanggil render(): bina semula kad (potret base64) hanya bila kandungannya berubah,
+       jika tidak tukar angkanya sahaja */
+    for(const p of[0,1]){const e=document.getElementById('c'+p),v=this.view[Rules.store(s.n,p)],h=this.card(p),k=h.slice(0,h.lastIndexOf('</s>'));
+      if(e._k===k&&e._n){if(e._v!==v){e._n.textContent=v;if(v>e._v){e._n.classList.remove('naik');void e._n.offsetWidth;e._n.classList.add('naik')}}}
+      else{e.innerHTML=h;e._k=k;e._n=e.querySelector('.sc em')}
+      e._v=v;e.classList.toggle('act',s.turn===p&&!s.over)}
   },
   react(p,c){const e=document.getElementById('c'+p);if(!e)return;e.classList.add(c);setTimeout(()=>e.classList.remove(c),900)},
   showPath(i){

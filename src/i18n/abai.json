@@ -195,5 +195,12 @@
  "menu .mwrap",
  "post .pcode",
  "prefers-reduced-motion: reduce",
- "raddr 0.0.0.0 rport 0"
+ "raddr 0.0.0.0 rport 0",
+ "italic 600",
+ "Cinzel",
+ "Cormorant Garamond",
+ "SIAM",
+ "CHINA",
+ "INDIA",
+ "BORNEO"
 ]

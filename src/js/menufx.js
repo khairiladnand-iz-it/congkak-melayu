@@ -41,7 +41,9 @@ const MenuFx={
     const mw=document.querySelector('#menu .mwrap');if(!mw)return this.heroOff();
     const W=innerWidth,H=innerHeight;document.body.classList.add('m3d');
     const port=W<=700&&H>W,top=mw.getBoundingClientRect().top+(World.heroSc||0);
-    World.heroStill=this.still;World.hero({cx:W/2,cy:H/2,wd:W,ht:port?Math.max(top,30):1e6});
+    World.heroStill=this.still;World.hero({cx:W/2,cy:H/2,wd:W,ht:port?Math.max(top,30):1e6,
+      /* tepi kanan panel (tanpa animasi masuk): poster dimuatkan pada ruang di sebelahnya */
+      lf:W>900&&W>H?mw.offsetLeft+mw.offsetWidth:0});
   },
   heroOff(){document.body.classList.remove('m3d');if(typeof World!=='undefined'&&World.hero)World.hero(null)},
   /* kelopak menu juga dihadkan 30 fps, dan berhenti bila lapisan menutupnya */

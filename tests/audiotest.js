@@ -11,6 +11,8 @@ chk(typeof Mus.motif==='function'&&typeof Mus.duck==='function','motif & tunduk 
 for(const w of SENJATA)chk(['luk','cakar','tusuk','kilau','tujah','libas','taming'].includes(w.fx),`${w.n}: ada bunyi senjata`);
 chk(typeof Snd.senjata==='function','Snd.senjata wujud');
 /* tiada konteks audio dalam ujian: semua panggilan mesti senyap tanpa ralat */
-try{Mus.gaya(14);Mus.motif(3);Mus.duck();Snd.senjata('taming');for(let i=0;i<30;i++)Snd.knock(3)}catch(e){chk(false,'panggilan audio tanpa konteks: '+e.message)}
-chk(Mus.gy==='borneo','gaya bertukar');
+try{Mus.motif(3);Mus.duck();Snd.senjata('taming');for(let i=0;i<30;i++)Snd.knock(3)}catch(e){chk(false,'panggilan audio tanpa konteks: '+e.message)}
+for(const[m,l]of[['menu','senja'],['game','riang'],['kembara','wira'],['win','riang'],['duel',null]])chk(Mus.laguUntuk(m)===l,`suasana ${m}: lagu ${l}`);
+for(const n of['senja','riang','wira'])chk(LAGU.u[n]&&LAGU.T[n]>20,`fail lagu ${n} dan panjang gelungnya`);
+Mus.set('kembara');chk(Mus.suasana==='kembara','suasana bertukar tanpa konteks audio');Mus.set('menu');
 console.log(ok?'AUDIO OK':'AUDIO GAGAL');console.log('TESTS DONE');

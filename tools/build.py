@@ -91,6 +91,15 @@ def load_art(webp):
                   % (stats[0] // 1024, stats[1] // 1024, 100 - stats[1] / stats[0] * 100))
     return box, crops
 
+# ---------- muzik latar: fail berasingan untuk web (dimuat bila perlu), terbenam untuk satu fail ----------
+def lagu(asing):
+    d = os.path.join(SRC, 'assets', 'muzik'); o = json.load(open(os.path.join(d, 'lagu.json')))
+    o['u'] = {}
+    for n in o['T']:
+        b = open(os.path.join(d, n + '.mp3'), 'rb').read()
+        o['u'][n] = ('muzik/%s.%s.mp3' % (n, hashlib.sha1(b).hexdigest()[:8])) if asing else 'data:audio/mpeg;base64,' + base64.b64encode(b).decode()
+    return o
+
 # ---------- potong bahagian daripada ui.js ----------
 def build(out, webp=True, write_chk=False, pwa=True):
     ui = rd('js', 'ui.js')
@@ -120,6 +129,8 @@ def build(out, webp=True, write_chk=False, pwa=True):
           + 'const I18N_EN=' + json.dumps(json.load(open(os.path.join(SRC, 'i18n', 'en.json'), encoding='utf-8')), ensure_ascii=False, separators=(',', ':')) + ';\n'
           + 'const I18N_POLA=' + json.dumps(json.load(open(os.path.join(SRC, 'i18n', 'pola.json'), encoding='utf-8')), ensure_ascii=False) + ';\n'
           + 'const FB_CONFIG=' + json.dumps(json.load(open(os.path.join(SRC, 'firebase.json'), encoding='utf-8'))) + ';\n'
+          + 'const LAGU=' + json.dumps(lagu(pwa)) + ';\n'
+          + 'const PESISIR=' + json.dumps(json.load(open(os.path.join(SRC, 'assets', 'pesisir.json'), encoding='utf-8'))) + ';\n'
           + 'const AVATAR=' + json.dumps(json.load(open(os.path.join(SRC, 'assets', 'watak.json'), encoding='utf-8'))) + ';\n'
           + rd('js', 'engine.js') + '\n' + head
           + 'const ART2_JSON=' + json.dumps(json.dumps(crops)) + ';\n'
@@ -140,7 +151,10 @@ def build(out, webp=True, write_chk=False, pwa=True):
                   'icon-maskable-512.png', 'apple-touch-icon.png'):
             shutil.copy(os.path.join(SRC, 'pwa', n), os.path.join(outdir, n))
         open(os.path.join(outdir, 'sw.js'), 'w', encoding='utf-8').write(
-            rd('pwa', 'sw.js').replace('__VERSION__', ver))
+            rd('pwa', 'sw.js').replace('__VERSION__', ver).replace('__MUZIK__', json.dumps(['./' + u for u in lagu(True)['u'].values()])))
+        md = os.path.join(outdir, 'muzik'); shutil.rmtree(md, ignore_errors=True); os.makedirs(md)
+        for n, u in lagu(True)['u'].items():
+            shutil.copy(os.path.join(SRC, 'assets', 'muzik', n + '.mp3'), os.path.join(outdir, u))
         open(os.path.join(outdir, '.nojekyll'), 'w').close()
         shutil.copy(os.path.join(SRC, 'privasi.html'), os.path.join(outdir, 'privasi.html'))
         print('  PWA: manifest + sw.js (versi %s) + 4 ikon' % ver)
