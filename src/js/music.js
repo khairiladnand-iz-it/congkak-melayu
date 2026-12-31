@@ -1,12 +1,13 @@
 /* ===== ARAHAN AUDIO =====
-   Muzik latar: tiga lagu asal bergelung (LAGU, dijana oleh tools/lagu.py): senja = menu, riang = perlawanan,
-   wira = Kembara dan Hikayat. Muzik silat ketika duel, leitmotif dan semua kesan bunyi disintesis di sini.
+   Muzik latar: empat lagu bergelung (LAGU, dijana dengan ElevenLabs): senja = menu, riang = perlawanan,
+   wira = Kembara dan Hikayat, silat = duel. Kesan bunyi ialah rakaman (BUNYI); leitmotif, dan sandaran bila
+   rakaman belum dimuat, disintesis di sini.
    Rantaian: lagu -> lbus -> pemampat; alat -> bas (mus/sfx) -> [kering + dewan(convolver)] -> pemampat -> keluar */
 const Mus=(()=>{
   const SC=[0,1,3,7,8],ROOT=146.83;              /* pelog-ringkas pada D */
   const fr=d=>ROOT*Math.pow(2,(SC[((d%5)+5)%5]+12*Math.floor(d/5))/12);
-  let ctx=null,mst=null,sbus=null,wet=null,nb=null,ir=null,timer=null,
-      nt=0,st=0,bar=0,mood='menu',on=false,started=false,heat=0,hT=0,vol=1;
+  let ctx=null,sbus=null,wet=null,nb=null,ir=null,timer=null,
+      mood='menu',on=false,started=false,heat=0,hT=0,vol=1,bisu=0;
   const LOW=(()=>{try{const c=navigator.hardwareConcurrency||4;
     return c<=4&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')}catch(e){return false}})();
   const ac=()=>{if(ctx)return ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
@@ -24,7 +25,7 @@ const Mus=(()=>{
         const k=Math.floor(sr*(ms+c*3)/1000);if(k<len)d[k]+=a*(c?-1:1)}
     }
     return ir};
-  const out=d=>d||mst||ctx.destination;
+  const out=d=>d||sbus||ctx.destination;
 
   /* ---------- alat muzik ---------- */
   /* gong ageng / suwukan: separa-harmonik, degupan halus */
@@ -197,29 +198,11 @@ const Mus=(()=>{
                [7,9,11,9,8,7],[9,8,7,6,7],[4,5,7,8,7,5],[7,11,10,9,7],[0,2,3,5,3],[9,10,11,10,9,7],
                [5,4,3,2,0],[11,9,7,9,11],[0,2,4,2,0],[7,7,9,7,5,4],[9,7,5,4,7],[7,8,9,8,7,6,7]];
 
-  /* ---------- corak duel (16 langkah / bar) ---------- */
-  const MEL={
-    duel:[[5,-1,5,3,-1,4,5,-1,7,-1,5,4,3,-1,2,-1],[7,-1,7,5,-1,6,7,-1,9,-1,7,5,4,-1,3,-1]]
-  };
-  /* paras lagu setiap suasana (fail pada -18 LUFS) dan duel sintetik */
-  const M={menu:{l:'senja',v:.46},game:{l:'riang',v:.42},kembara:{l:'wira',v:.46},win:{l:'riang',v:.55},duel:{v:.55}},DBPM=128;
-  const LV=m=>M[m||mood].v*vol,LJ=()=>on&&mood!=='duel'?LV()*(1+.12*heat):0,DJ=()=>on&&mood==='duel'?LV():0;
+  /* paras lagu setiap suasana (fail pada -18 LUFS) */
+  const M={menu:{l:'senja',v:.46},game:{l:'riang',v:.42},kembara:{l:'wira',v:.46},win:{l:'riang',v:.55},duel:{l:'silat',v:.5}};
+  const LV=m=>M[m||mood].v*vol,LJ=()=>on&&!bisu?LV()*(1+.12*heat):0;
   /* asli: i–iv–V–i, i–VI–V–i (Dm, Gm, A, Bb) */
   const CH=[[0,3,7],[5,8,12],[7,11,14],[0,3,7],[0,3,7],[-4,0,3],[7,11,14],[0,3,7]];
-  /* gelanggang tikam: gendang dan serunai silat */
-  function step(t,s,b){
-    const q=60/DBPM/4,H=heat;
-      if(s===0||s===8)gong(ROOT/2,t,.3,2.2);
-      if(s%4===0)drum('dung',t,.3+.08*H);
-      if(s%4===2||s===7||s===15)drum('tak',t,.22+.07*H);
-      if(s%2===1)drum('tik',t,.08+.05*H);
-      if(s===12||s===13)drum('dang',t,.22);
-      if(H>.45&&(s===5||s===9))drum('duk',t,.2*H);
-      if(s===0&&b%2===0)rebab(fr(0),t,q*14,.05+.03*H);
-      const p=MEL.duel[b%2][s];
-      if(p!==-1)serunai(fr(p+5),t,q*1.7,.07+.025*H);
-      if(H>.6&&s%4===1)saron(fr(MEL.duel[b%2][s-1]+10),t,.05*H)
-  }
   /* ---------- lagu bergelung ----------
      Data mampat disimpan; paling banyak dua lagu dinyahkod serentak (~15 MB setiap satu dalam ingatan).
      Kedudukan diingati, jadi muzik perlawanan bersambung selepas duel dan bukan bermula semula. */
@@ -247,16 +230,13 @@ const Mus=(()=>{
   }
   function tick(){
     if(!on||!ctx)return;
-    if(hT){const k=Math.min(1,(ctx.currentTime-hT)/10);heat=Math.max(0,heat*(1-k*.004))}
-    if(mood!=='duel')return;
-    while(nt<ctx.currentTime+.35){step(nt,st,bar);nt+=60/DBPM/4;if(++st>=16){st=0;bar++}}}
+    if(hT){const k=Math.min(1,(ctx.currentTime-hT)/10);heat=Math.max(0,heat*(1-k*.004))}}
   function bus(){
-    if(mst)return;
+    if(sbus)return;
     const cmp=ctx.createDynamicsCompressor();
     cmp.threshold.value=-14;cmp.knee.value=18;cmp.ratio.value=4;cmp.attack.value=.006;cmp.release.value=.22;
     const air=ctx.createBiquadFilter();air.type='highshelf';air.frequency.value=5200;air.gain.value=2.5;
     cmp.connect(air);air.connect(ctx.destination);
-    mst=ctx.createGain();mst.gain.value=0;mst.connect(cmp);
     lbus=ctx.createGain();lbus.gain.value=0;lbus.connect(cmp); /* lagu sudah ada gemanya sendiri */
     sbus=ctx.createGain();sbus.gain.value=1;sbus.connect(cmp);
     /* kirim dewan: muzik + kesan bunyi berkongsi ruang yang sama */
@@ -264,7 +244,7 @@ const Mus=(()=>{
     try{const cv=ctx.createConvolver();cv.buffer=impulse();wet.connect(cv);cv.connect(cmp)}
     catch(e){const dl=ctx.createDelay(1),fb=ctx.createGain();dl.delayTime.value=.26;fb.gain.value=.3;
       wet.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(cmp)}
-    mst.connect(wet);sbus.connect(wet);
+    sbus.connect(wet);
   }
   return{
     get on(){return on},get heatv(){return heat},
@@ -272,19 +252,23 @@ const Mus=(()=>{
     hot(x){heat=Math.max(heat,Math.min(1,+x||0));hT=ctx?ctx.currentTime:0;this._paras(.6)},
     cool(){heat=0},
     gain(v){vol=Math.max(0,Math.min(1.4,+v||0));this._paras(.3)},
-    /* hala kedua-dua bas ke paras suasana semasa */
-    _paras(tc){if(!ctx||!mst)return;const t=ctx.currentTime;for(const[b,v]of[[lbus,LJ()],[mst,DJ()]]){b.gain.cancelScheduledValues(t);b.gain.setTargetAtTime(v,t,tc)}},
+    /* hala bas lagu ke paras suasana semasa */
+    _paras(tc){if(!ctx||!lbus)return;const t=ctx.currentTime;lbus.gain.cancelScheduledValues(t);lbus.gain.setTargetAtTime(LJ(),t,tc)},
+    /* lagu latar beralih ruang kepada muzik menang/kalah selama s saat, kemudian masuk semula */
+    rehat(s){if(!on||!ctx)return;clearTimeout(bisu);bisu=setTimeout(()=>{bisu=0;this._paras(.8)},s*1000);this._paras(.12)},
     start(){ /* mesti dipanggil selepas sentuhan pengguna */
       if(!cfg.music)return;if(on){if(!kini&&M[mood].l)main();return}if(!ac())return;
       try{ctx.resume&&ctx.resume()}catch(e){}
-      bus();on=true;started=true;st=0;bar=0;nt=ctx.currentTime+.1;
+      bus();Snd.sedia();on=true;started=true;
       clearInterval(timer);timer=setInterval(tick,90);this._paras(.25);main(1.5)},
-    stop(){if(!ctx||!mst)return;on=false;clearInterval(timer);henti(.6);this._paras(.25)},
+    stop(){if(cfg.mute)Snd.padam();if(!ctx||!lbus)return;on=false;clearInterval(timer);henti(.6);this._paras(.25)},
     set(m){if(!M[m]||m===mood)return;const o=mood;mood=m;
       if(o==='duel'||m==='duel')heat=m==='duel'?.35:0;
       if(!on||!ctx)return;
-      if(m==='duel'){st=0;bar=0;nt=ctx.currentTime+.35}
-      this._paras(.18);main(o==='duel'?.7:1.2)},
+      if(m!=='win'&&m!=='menu'){clearTimeout(bisu);bisu=0;Snd.padam()}
+      if(m==='duel'&&L.silat)L.silat.pos=0; /* duel sentiasa bermula dari awal lagu */
+      this._paras(.18);main(m==='duel'?.25:o==='duel'?.7:1.2);
+      if(m==='game'||m==='kembara')ambil('silat').catch(()=>{})}, /* siap sebelum tikam pertama */
     get suasana(){return mood},kedudukan:n=>L[n]?L[n].pos:0,get lagu(){return kini&&kini.s?kini.n:null},laguUntuk:m=>M[m]&&M[m].l||null,
     gayaOf:i=>HG[i]||'asli',
     /* leitmotif pahlawan: motif pendek dalam alat gaya mereka */
@@ -297,16 +281,19 @@ const Mus=(()=>{
         else biola(fa(x+7),tt,dd,v*.6,d,k===0?fa(x+8):0)});
       if(g==='asli')akordion(CH[0].map(st12),t,q*m.length+.6,.008,d)},
     /* tunduk muzik seketika supaya hentaman penting kedengaran (keutamaan campuran) */
-    duck(k=.45){if(!on||!mst||!ctx)return;const t=ctx.currentTime;
-      for(const[b,v]of[[lbus,LJ()],[mst,DJ()]]){b.gain.cancelScheduledValues(t);b.gain.setTargetAtTime(v*k,t,.012);b.gain.setTargetAtTime(v,t+.14,.28)}},
+    duck(k=.45){if(!on||!lbus||!ctx)return;const t=ctx.currentTime,v=LJ();
+      lbus.gain.cancelScheduledValues(t);lbus.gain.setTargetAtTime(v*k,t,.012);lbus.gain.setTargetAtTime(v,t+.14,.28)},
     tick,sync(){if(cfg.music&&!cfg.mute)this.start();else this.stop()},
     sfx:{gong,kempul,bonang,saron,petik,drum,serunai,suling,rebab,kerincing,biola,akordion,rebana,sape},
-    ac,noise,get ctx(){return ctx},get master(){return mst},
+    ac,noise,get ctx(){return ctx},
     get fx(){bus();return sbus||(ctx?ctx.destination:null)}
   }
 })();
 
 /* ===== KESAN BUNYI: semuanya melalui bas sfx supaya sekata & bergema sama ===== */
+/* paras rakaman (puncak fail -3 dBFS), ditala terhadap bunyi sintetik asal dan lagu latar */
+const PARAS={biji:.3,rumah:.34,kocak:.34,tembak:.5,ui:.14,gong:2.6,gendang:.95,chime:.42,clang:1.6,whoosh:.38,tikam:1.25,tangkis:.42,perisai:.5,level:.45,kalah:.5,menang:.8,
+  senjata:{luk:.42,cakar:.36,tusuk:.3,kilau:.34,tujah:.42,libas:.42,taming:1}};
 Object.assign(Snd,{
   /* had suara: isyarat biasa ditolak bila terlalu banyak dalam 100 ms (cth. taburan biji laju);
      isyarat penting (kr=true: hentaman, tangkis, menang) sentiasa lalu */
@@ -315,11 +302,31 @@ Object.assign(Snd,{
     if(++this._n>12&&!kr)return false;const c=Mus.ac();if(!c)return false;
     try{c.resume&&c.resume()}catch(e){}return true},
   _d(){return Mus.fx||Mus.ctx.destination},
-  gong(f=110,v=.3){if(!this._ok())return;Mus.sfx.gong(f,Mus.ctx.currentTime,v,3.2,this._d())},
-  drum(k='dung',v=.3){if(!this._ok())return;Mus.sfx.drum(k,Mus.ctx.currentTime,v,this._d())},
+  /* rakaman (BUNYI): dinyahkod sekali selepas sentuhan pertama. Sebelum siap, atau tanpa rangkaian,
+     _r memulangkan false dan bunyi sintetik yang asal mengambil alih, jadi tiada isyarat yang hilang. */
+  _b:{},_akhir:{},_sd:0,
+  sedia(){if(this._sd||typeof BUNYI==='undefined')return;const c=Mus.ac();if(!c||!c.decodeAudioData)return;this._sd=1;
+    for(const n in BUNYI){const u=BUNYI[n];
+      (/^data:/.test(u)?Promise.resolve().then(()=>{const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer})
+        :Promise.resolve().then(()=>fetch(u)).then(r=>{if(!r.ok)throw new Error('bunyi '+r.status);return r.arrayBuffer()}))
+      .then(raw=>new Promise((ya,tak)=>{const p=c.decodeAudioData(raw,ya,tak);if(p&&p.catch)p.catch(tak)}))
+      .then(b=>{this._b[n]=b},()=>{})}},
+  /* mainkan rakaman n; k = bilangan variasi (rawak, tidak berulang berturut-turut) */
+  _r(n,v,{k=0,r=1,t=0,d=0}={}){
+    if(k){let i;do i=1+Math.floor(Math.random()*k);while(i===this._akhir[n]);this._akhir[n]=i;n+='_'+i}
+    const b=this._b[n];if(!b)return false;const c=Mus.ctx,s=c.createBufferSource(),g=c.createGain(),t0=c.currentTime+t;
+    s.buffer=b;s.playbackRate.value=r;g.gain.setValueAtTime(v,t0);
+    if(d&&b.duration/r>d){g.gain.setValueAtTime(v,t0+d*.6);g.gain.linearRampToValueAtTime(0,t0+d)}
+    s.connect(g);g.connect(this._d());s.start(t0);if(d)s.stop(t0+d+.02);if(b.duration>5)this._pjg={s,g};return true},
+  /* pudarkan muzik menang/kalah yang masih berbunyi (main semula, bunyi dimatikan) */
+  padam(){const p=this._pjg;this._pjg=null;if(!p||!Mus.ctx)return;const t=Mus.ctx.currentTime;try{p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(0,t,.1);p.s.stop(t+.6)}catch(e){}},
+  _had:(x,a,b)=>Math.max(a,Math.min(b,x)),
+  gong(f=110,v=.3){if(!this._ok()||this._r('gong',v*PARAS.gong,{r:this._had(f/110,.75,1.5)}))return;Mus.sfx.gong(f,Mus.ctx.currentTime,v,3.2,this._d())},
+  drum(k='dung',v=.3){if(!this._ok())return;const r={dung:1,duk:.8,dang:1.4}[k];if(r&&this._r('gendang',v*PARAS.gendang,{k:2,r}))return;Mus.sfx.drum(k,Mus.ctx.currentTime,v,this._d())},
   /* biji jatuh ke lubang kayu: nada mengikut bilangan biji supaya terasa "mengisi" */
-  knock(n){if(!this._ok())return;const c=Mus.ctx,t=c.currentTime,d=this._d(),
-    k=Math.max(0,Math.min(9,(n|0))),f=300+k*26+Math.random()*40;
+  knock(n){if(!this._ok())return;const k=Math.max(0,Math.min(9,(n|0)));
+    if(this._r('biji_jatuh',PARAS.biji,{k:5,r:.9+k*.03+Math.random()*.06}))return;
+    const c=Mus.ctx,t=c.currentTime,d=this._d(),f=300+k*26+Math.random()*40;
     const o=c.createOscillator(),g=c.createGain(),bp=c.createBiquadFilter();
     o.type='triangle';o.frequency.setValueAtTime(f*1.7,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);
     bp.type='bandpass';bp.frequency.value=f*2.4;bp.Q.value=1.4;
@@ -330,21 +337,25 @@ Object.assign(Snd,{
     nz.buffer=Mus.noise();nf.type='bandpass';nf.frequency.value=2600+Math.random()*900;nf.Q.value=.9;
     ng.gain.setValueAtTime(.07,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.045);
     nz.connect(nf);nf.connect(ng);ng.connect(d);nz.start(t,Math.random()*.4);nz.stop(t+.06)},
+  /* biji masuk rumah ibu: lebih dalam daripada lubang biasa */
+  rumah(n){if(this.mute)return;if(!this._b.biji_rumah_1)return this.knock(n);if(this._ok())this._r('biji_rumah',PARAS.rumah,{k:3,r:.94+Math.random()*.1})},
+  /* rampasan mencurah ke rumah ibu, t saat dari sekarang */
+  tembak(t=0){if(this._ok(true))this._r('biji_tembak',PARAS.tembak,{t})},
   /* kocak segenggam biji */
-  sow(n=5){if(!this._ok())return;const c=Mus.ctx,t=c.currentTime,d=this._d();
+  sow(n=5){if(!this._ok()||this._r('biji_kocak',PARAS.kocak*(.7+.05*Math.min(9,n)),{k:2,d:.55}))return;const c=Mus.ctx,t=c.currentTime,d=this._d();
     for(let i=0;i<Math.min(9,n);i++){const nz=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();
       nz.buffer=Mus.noise();f.type='bandpass';f.frequency.value=1800+Math.random()*2200;f.Q.value=1.1;
       const tt=t+i*.022+Math.random()*.012;
       g.gain.setValueAtTime(.05,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+.05);
       nz.connect(f);f.connect(g);g.connect(d);nz.start(tt,Math.random()*.4);nz.stop(tt+.07)}},
-  chime(){if(!this._ok())return;const c=Mus.ctx,t=c.currentTime,d=this._d();
+  chime(){if(!this._ok()||this._r('chime',PARAS.chime))return;const c=Mus.ctx,t=c.currentTime,d=this._d();
     [0,3,7,12].forEach((s,i)=>Mus.sfx.bonang(293.66*Math.pow(2,s/12),t+i*.09,.12,d))},
-  clang(v=.14){if(!this._ok())return;const c=Mus.ctx,t=c.currentTime,d=this._d();
+  clang(v=.14){if(!this._ok()||this._r('tangkis',v*PARAS.clang,{r:1.12}))return;const c=Mus.ctx,t=c.currentTime,d=this._d();
     [[1,1],[2.76,.7],[5.4,.5],[8.9,.3]].forEach(([m,a])=>{
       const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=1250*m;
       g.gain.setValueAtTime(v*a*.25,t);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
       o.connect(g);g.connect(d);o.start(t);o.stop(t+.3)})},
-  whoosh(dd=.35,up){if(!this._ok())return;const c=Mus.ctx,t=c.currentTime,d=this._d(),
+  whoosh(dd=.35,up){if(!this._ok()||this._r('whoosh',PARAS.whoosh,{r:this._had(.35/dd,.75,1.5)*(up===false?1.12:1)}))return;const c=Mus.ctx,t=c.currentTime,d=this._d(),
     n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
     n.buffer=Mus.noise();f.type='bandpass';f.Q.value=1.4;
     f.frequency.setValueAtTime(up===false?3200:400,t);
@@ -352,7 +363,7 @@ Object.assign(Snd,{
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+dd*.5);g.gain.linearRampToValueAtTime(0,t+dd);
     n.connect(f);f.connect(g);g.connect(d);n.start(t);n.stop(t+dd+.05)},
   /* bunyi antara muka: ketukan kayu halus */
-  ui(hi){if(!this._ok())return;const c=Mus.ctx,t=c.currentTime,d=this._d(),
+  ui(hi){if(!this._ok()||this._r('ui_tekan',PARAS.ui,{k:3,r:hi?1.2:.95}))return;const c=Mus.ctx,t=c.currentTime,d=this._d(),
     o=c.createOscillator(),g=c.createGain();
     o.type='sine';o.frequency.setValueAtTime(hi?880:520,t);
     o.frequency.exponentialRampToValueAtTime(hi?660:390,t+.06);
@@ -361,20 +372,21 @@ Object.assign(Snd,{
   hit(){Mus.duck(.5);this.drum('dung',.34);this.drum('tak',.3);this.clang(.1);Mus.hot(.5)},
   /* tikam: gesekan logam + hentakan + gong rendah */
   tikam(n){if(!this._ok(true))return;const c=Mus.ctx,t=c.currentTime,d=this._d();
-    Mus.duck(.4);this.whoosh(.22);this.drum('dung',.42);
+    const big=Math.min(1,(n||3)/8);Mus.duck(.4);
+    if(this._r('tikam',PARAS.tikam*(.8+.2*big),{r:1.06-.12*big})){Mus.hot(.55+.3*big);return}
+    this.whoosh(.22);this.drum('dung',.42);
     Mus.sfx.gong(98,t+.04,.3,2.6,d);
-    const big=Math.min(1,(n||3)/8);
     if(big>.4)Mus.sfx.kempul(146.83,t+.1,.18*big,d);
     this.clang(.1+.12*big);Mus.hot(.55+.3*big)},
   /* tangkis sempurna: logam bertemu logam */
-  parry(){if(!this._ok(true))return;const c=Mus.ctx,t=c.currentTime,d=this._d();
+  parry(){if(!this._ok(true))return;if(this._r('tangkis',PARAS.tangkis)){Mus.hot(.6);return}const c=Mus.ctx,t=c.currentTime,d=this._d();
     [[1,1],[2.1,.8],[3.7,.6],[6.4,.35],[9.8,.2]].forEach(([m,a])=>{
       const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=1900*m;
       g.gain.setValueAtTime(.08*a,t);g.gain.exponentialRampToValueAtTime(.0001,t+.5/m);
       o.connect(g);g.connect(d);o.start(t);o.stop(t+.55)});
     this.drum('tak',.2);Mus.hot(.6)},
   /* perisai menahan: bunyi tumpul */
-  block(){if(!this._ok(true))return;const c=Mus.ctx,t=c.currentTime,d=this._d(),
+  block(){if(!this._ok(true)||this._r('perisai',PARAS.perisai))return;const c=Mus.ctx,t=c.currentTime,d=this._d(),
     n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
     n.buffer=Mus.noise();f.type='lowpass';f.frequency.setValueAtTime(1400,t);
     f.frequency.exponentialRampToValueAtTime(260,t+.2);
@@ -382,14 +394,15 @@ Object.assign(Snd,{
     n.connect(f);f.connect(g);g.connect(d);n.start(t);n.stop(t+.26);
     this.drum('duk',.26)},
   /* naik level / lencana */
-  level(){if(!this._ok(true))return;const c=Mus.ctx,t=c.currentTime,d=this._d();
+  level(){if(!this._ok(true)||this._r('naik_level',PARAS.level))return;const c=Mus.ctx,t=c.currentTime,d=this._d();
     [0,4,7,12,16].forEach((s,i)=>Mus.sfx.saron(293.66*Math.pow(2,s/12),t+i*.1,.12,d,.5));
     Mus.sfx.kempul(220,t+.1,.14,d)},
-  lose(){if(!this._ok(true))return;const c=Mus.ctx,t=c.currentTime,d=this._d();
+  lose(){if(!this._ok(true))return;if(this._r('kalah',PARAS.kalah)){Mus.rehat(5.2);return}const c=Mus.ctx,t=c.currentTime,d=this._d();
     Mus.sfx.gong(82,t,.3,4,d);
     [0,-2,-5].forEach((s,i)=>Mus.sfx.suling(220*Math.pow(2,s/12),t+.2+i*.42,.6,.08,d))},
   /* bunyi senjata pusaka: dipadankan dengan kesan visual wFx dalam Duel */
   senjata(fx){if(!this._ok(true))return;const c=Mus.ctx,t=c.currentTime,d=this._d(),S=Mus.sfx;Mus.duck(.4);
+    if(this._r('senjata_'+fx,PARAS.senjata[fx]||.4))return;
     if(fx==='luk'){this.clang(.12);S.saron(1174.7,t+.02,.07,d,.3);S.saron(1396.9,t+.09,.05,d,.3)}
     else if(fx==='cakar'){for(let i=0;i<3;i++)setTimeout(()=>this.whoosh(.09,false),i*55);this.drum('tik',.2)}
     else if(fx==='tusuk'){this.drum('tik',.34);this.clang(.07);setTimeout(()=>{this.drum('tik',.3);this.clang(.06)},110)}
@@ -400,7 +413,7 @@ Object.assign(Snd,{
       n.buffer=Mus.noise();f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(120,t+1.2);
       g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.3);n.connect(f);f.connect(g);g.connect(d);n.start(t);n.stop(t+1.35);
       S.gong(73.4,t+.03,.3,3,d);S.kempul(146.83,t+.12,.14,d);this.clang(.16)}},
-  fanfare(){if(!this._ok(true))return;const c=Mus.ctx,t=c.currentTime,d=this._d();
+  fanfare(){if(!this._ok(true))return;if(this._r('menang',PARAS.menang)){Mus.rehat(7.8);return}const c=Mus.ctx,t=c.currentTime,d=this._d();
     Mus.sfx.gong(110,t,.34,4.4,d);
     [0,3,5,7,8,12,15].forEach((s,i)=>{Mus.sfx.saron(293.66*Math.pow(2,s/12),t+.25+i*.13,.12,d,.46);
       Mus.sfx.bonang(293.66*Math.pow(2,s/12)*2,t+.25+i*.13,.05,d)});

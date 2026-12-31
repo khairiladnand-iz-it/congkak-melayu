@@ -83,7 +83,7 @@ const Match={
       const v=this.view=s.b.slice();
       for(const e of r.ev){
         if(e.t==='pick'){const nb=v[e.i];v[e.i]=0;this.render();Snd.sow(nb);Snd.drum('dung',.12);await World.pick(e.i,380*sp)}
-        else if(e.t==='drop'){await World.drop(e.i,250*sp);v[e.i]++;this.render();Snd.knock(v[e.i]);if(e.i===mine)Fx.pop(mine,'+1');await sleep(40*sp)}
+        else if(e.t==='drop'){await World.drop(e.i,250*sp);v[e.i]++;this.render();e.i===mine?Snd.rumah(v[e.i]):Snd.knock(v[e.i]);if(e.i===mine)Fx.pop(mine,'+1');await sleep(40*sp)}
         else if(e.t==='chain'){this._ch=(this._ch||1)+1;v[e.i]=0;this.render();Snd.whoosh(.25);this.say('Berlari… ambil biji dan teruskan!');await World.pick(e.i,420*sp)}
         else if(e.t==='nocap'){Snd.block();Fx.pop(e.i,'✋');this.say('Belum satu pusingan — biji belum melepasi rumah ibu, jadi tikam tidak dikira.');await sleep(620*sp)}
         else if(e.t==='capture'){
@@ -97,7 +97,7 @@ const Match={
           if(Msg.on&&this.owner(p))Msg.pushDuel(dz);
           if(dz.ko&&this.owner(p)){Prof.d.ko=(Prof.d.ko|0)+1;Quest.bump('ko',1,'add')}
           v[mine]+=e.gain+bonus;v[e.o]=0;v[e.i]=0;if(dbon)v[mine2]+=dbon;this.render();
-          await World.capture(e.i,e.o,mine,700*sp);if(bonus)await World.bonus(mine,bonus,500*sp);
+          Snd.tembak(.3*sp);await World.capture(e.i,e.o,mine,700*sp);if(bonus)await World.bonus(mine,bonus,500*sp);
           if(dbon)await World.bonus(mine2,dbon,460*sp);
           Fx.pop(mine,'+'+(e.gain+bonus));if(dbon)Fx.pop(mine2,'+'+dbon);this.react(p,'cheer');this.react(1-p,dbon?'cheer':'ouch');
           this.say(`${HEROES[cfg.p[p]].n} menikam dan merampas ${e.gain+bonus} biji${bonus?` (+${bonus} bonus tikam)`:''}${dbon?` · ${HEROES[cfg.p[1-p]].n} dapat +${dbon} kerana menangkis`:''}!`);await sleep(500*sp);
@@ -163,7 +163,7 @@ const Match={
     const aw=Prof.award({res,caps:s.caps[ow],mult:this.online?1.3:cfg.vs==='ai'?[0,.6,1,1.6][cfg.lvl]:.5,bonus:hk?hk.bonus:0});
     const r=document.getElementById('result');
     r.innerHTML=`<div class="panel">${body}${campHtml}${hk?hk.html:''}<div class="xpbox"><small>${res==='win'?'Anda menang!':res==='draw'?'Seri':'Anda tewas'}</small>${Prof.resultHtml(aw)}</div>${btns}<button class="btn sm" data-r="menu">Menu Utama</button></div>`;
-    if(aw.up.some(g=>g.gem))setTimeout(()=>Snd.fanfare(),900);
+    if(aw.up.some(g=>g.gem))setTimeout(()=>Snd.level(),900);
     /* Kembara: selepas menewaskan pahlawan, tunjuk kisahnya */
     if(res==='win'&&campI!=null&&typeof Kisah!=='undefined'){
       const lawan=cfg.p[1];

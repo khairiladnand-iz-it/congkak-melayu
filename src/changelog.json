@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.9.30",
+  "d": "2026-12-31",
+  "t": "Muzik dan Bunyi Baharu",
+  "n": [
+   "Muzik latar baharu di menu, dalam perlawanan, dan dalam Kembara serta Hikayat. Pertarungan tikam kini ada lagu silat sendiri dengan gendang dan serunai.",
+   "Biji berbunyi seperti biji sebenar di atas kayu, dan lebih dalam bila jatuh ke rumah ibu. Bunyinya berubah-ubah supaya tidak berulang.",
+   "Bunyi baharu untuk rampasan, gong, tikam, tangkis, perisai dan setiap senjata pusaka.",
+   "Menang dan kalah ada muzik ringkas sendiri; lagu latar memberi laluan kemudian masuk semula."
+  ],
+  "sha": "pending",
+  "run": null
+ },
+ {
   "v": "0.9.29",
   "d": "2026-12-23",
   "t": "Papan Lebih Kaya, Permainan Lebih Ringan",
@@ -12,8 +25,8 @@
    "Selepas menang, pahlawan belayar dengan perahu mengikut laluan air ke perhentian seterusnya.",
    "Muzik latar baharu: tenang dengan gambus dan seruling di menu, rancak dengan kulintang dan rebana dalam perlawanan, dan epik dalam Kembara serta Hikayat."
   ],
-  "sha": "pending",
-  "run": null
+  "sha": "75dc736",
+  "run": 51268321812
  },
  {
   "v": "0.9.28",

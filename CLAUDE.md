@@ -241,17 +241,24 @@ pelorek atau memberi amaran: `World.look()` memilih ikut `THREE.REVISION`. Dulu 
 
 ## Audio
 
-Muzik latar (0.9.29) = tiga lagu asal bergelung dalam `src/assets/muzik/`, dijana oleh `tools/lagu.py` (numpy, scipy, ffmpeg; jangan edit MP3):
-`senja` = menu, `riang` = perlawanan biasa dan menang, `wira` = Kembara, Hikayat (halaman dan perlawanan). Pengguna menolak muzik asli/biola/akordion
-sintetik yang lama dan memilih pemetaan ini. Binaan web menyalin fail ke `dist/muzik/<nama>.<cincangan>.mp3` (dimuat bila perlu, cache `congkak-muzik`
-dalam `sw.js`); `--single` membenamkannya sebagai data URI. `LAGU={mula,T,u}`; gelung `[mula, mula+T]` dan fail ada lebihan di kedua-dua hujung.
+Muzik latar (0.9.30) = empat lagu bergelung dalam `src/assets/muzik/`, dijana dengan ElevenLabs Music v2.5: `senja` = menu,
+`riang` = perlawanan biasa dan menang, `wira` = Kembara, Hikayat (halaman dan perlawanan), `silat` = duel (bermula dari awal setiap duel).
+Pengguna menolak biola/akordion sebagai muzik latar. Binaan web menyalin fail ke `dist/muzik/<nama>.<cincangan>.mp3` (dimuat bila perlu,
+cache `congkak-muzik` dalam `sw.js`); `--single` membenamkannya sebagai data URI. `LAGU={mula,T,u}`; gelung `[mula, mula+T]`, `T` dalam
+`lagu.json` ialah bilangan bar genap, dan fail ada lebihan di kedua-dua hujung. Lagu baharu: ukur `T` semula, −18 LUFS dengan gandaan tetap.
 Paling banyak dua lagu dinyahkod serentak. Lagu berhenti ketika duel dan bersambung dari kedudukan yang sama.
-Duel kekal muzik silat sintetik (`step`). `Mus.motif(i)` memainkan leitmotif pahlawan dalam alat asal mereka (`HG`; skrin VS, kad Kisah).
-`Snd.senjata(fx)` sepadan dengan `wFx`.
+`tools/lagu.py` ialah penjana lagu sintetik 0.9.29 (rujukan sahaja; menjalankannya menimpa lagu semasa).
 
-Campuran: fail pada −18 LUFS, paras suasana dalam `M[..].v`; `Mus.duck()` menunduk lagu dan duel pada hentaman;
+Kesan bunyi = 32 rakaman ElevenLabs dalam `src/assets/bunyi/` (mono/stereo, puncak −3 dBFS), disuntik sebagai `BUNYI` dan disalin ke
+`dist/bunyi/`. `Snd.sedia()` memuat semuanya selepas sentuhan pertama; `Snd._r(nama, paras, {k,r,t,d})` memainkannya. Jika rakaman belum
+siap, setiap fungsi jatuh balik kepada bunyi sintetik asal. Paras dalam `PARAS`, ditala terhadap bunyi lama. Nama bernombor = variasi rawak.
+`Snd.rumah` = biji masuk rumah ibu, `Snd.tembak` = rampasan. Muzik menang/kalah memanggil `Mus.rehat(s)` supaya lagu latar senyap seketika;
+`Snd.padam()` memudarkannya bila perlawanan baharu bermula. `Mus.motif(i)` (leitmotif pahlawan, `HG`) kekal sintetik.
+`Snd.senjata(fx)` sepadan dengan `wFx`. Lesen: Music Terms ElevenLabs membenarkan game indie (hasil game < USD 500k); lebih = Enterprise.
+
+Campuran: paras suasana dalam `M[..].v`; `Mus.duck()` menunduk lagu pada hentaman;
 `Snd._ok(kr)` mengehad 12 suara/100 ms untuk isyarat biasa, isyarat penting (`kr=true`) sentiasa lalu.
-Diuji oleh `tests/audiotest.js` dan `tests/muzik.py` (pelayar: lagu betul bagi setiap skrin, sambung selepas duel, satu fail).
+Diuji oleh `tests/audiotest.js` dan `tests/muzik.py` (pelayar: lagu betul bagi setiap skrin, setiap isyarat ada rakaman, satu fail).
 
 ## Latar 3D (muka hadapan)
 

@@ -1,4 +1,5 @@
-"""Jana muzik latar permainan -> src/assets/muzik/{senja,riang,wira}.mp3 + lagu.json
+"""LAMA (0.9.29): lagu semasa datang daripada ElevenLabs; menjalankan skrip ini menimpanya.
+Jana muzik latar permainan -> src/assets/muzik/{senja,riang,wira}.mp3 + lagu.json
   python3 tools/lagu.py        (perlu numpy, scipy, ffmpeg)
 Lagu asal, disintesis: gambus = tali Karplus-Strong, seruling/tali gesek = satu garis nada berterusan,
 kulintang/gong/rebana = mod bertala. Ekor gema dilipat ke permulaan, dan fail diberi sedikit lebihan di

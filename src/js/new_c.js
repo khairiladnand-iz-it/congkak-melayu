@@ -25,14 +25,14 @@ const Setup={tab:'mod',
     if(g.dataset.a==='menu')return Screen.go('menu');
     if(g.dataset.a==='hist')return Hist.open(+g.dataset.v);
     if(g.dataset.a==='avnew')return Av.open();
-    if(g.dataset.tab){this.tab=g.dataset.tab;Snd.tone(520);return this.render()}
+    if(g.dataset.tab){this.tab=g.dataset.tab;Snd.ui(1);return this.render()}
     if(g.dataset.need){Snd.tone(200,.15,'square',.05);return Toast.show('Dibuka pada level '+g.dataset.need+'. Menang perlawanan untuk naik level!')}
     const k=g.dataset.k,v=g.dataset.v;
     if(k==='p0'||k==='p1'){const i=+k[1],o=1-i;cfg.p[i]=+v;if(cfg.p[o]===+v)cfg.p[o]=(+v+1)%HEROES.length}
     else if(k==='vibe'){cfg.vibe=v==='true';if(cfg.vibe)Haptic.hit()}
     else if(k==='face')cfg.face=v==='true';
     else cfg[k]=['n','seeds','lvl','speed'].includes(k)?+v:v;
-    Snd.tone(520);this.render();
+    Snd.ui(1);this.render();
   }
 };
 /* ===== PEMASANGAN ===== */
@@ -42,7 +42,7 @@ function wire(){
   /* Kembara memulakan perlawanan tanpa melalui menu: dedahkan supaya pilihan kayu/biji selari dengan papan */
   window.Dock=dock;
   document.getElementById('menu').addEventListener('click',e=>{
-    const b=e.target.closest('[data-go]');if(!b)return;Snd.tone(500);const g=b.dataset.go;
+    const b=e.target.closest('[data-go]');if(!b)return;Snd.ui(1);const g=b.dataset.go;
     /* keluar dari Kembara: pulihkan tetapan pemain yang ditimpa oleh peringkat (dulu tidak pernah dipulihkan) */
     if(g!=='camp'){Match._campNext=null;if(g!=='cont'&&g!=='hik'){Quest.restore();Hikayat.lepas()}}
     if(g==='cont'){dock();Match.resume()}
@@ -76,7 +76,7 @@ function wire(){
   document.getElementById('prof').addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.h==='closeprof'||t.id==='prof')return Prof.close();const pb=t.closest&&t.closest('[data-ptab]');if(pb){Prof.tab=pb.dataset.ptab;Prof.open();return}
     if(t.closest&&t.closest('[data-h=akaun]'))return Akaun.buka();
     if(t.dataset&&t.dataset.h==='cloudon')return void Prof.cloudOn();
-    if(t.dataset&&t.dataset.h==='cloudoff')return Prof.cloudOff();const sb=t.closest&&t.closest('[data-slot]');if(sb&&!sb.disabled){Prof.slot=+sb.dataset.slot;Snd.tone(520);Prof.open();return}
+    if(t.dataset&&t.dataset.h==='cloudoff')return Prof.cloudOff();const sb=t.closest&&t.closest('[data-slot]');if(sb&&!sb.disabled){Prof.slot=+sb.dataset.slot;Snd.ui(1);Prof.open();return}
     const gb=t.closest&&t.closest('[data-gem]');if(gb&&!gb.disabled){Prof.pickGem(+gb.dataset.gem);Snd.chime()}
     const ws=t.closest&&t.closest('[data-wsj]');if(ws){Senjata.open(+ws.dataset.wsj);return}
     const wb=t.closest&&t.closest('[data-wpn]');if(wb&&!wb.disabled&&Senjata.pilih(+wb.dataset.wpn)){Snd.chime();Prof.open()}});

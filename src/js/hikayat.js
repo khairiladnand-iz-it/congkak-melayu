@@ -207,7 +207,7 @@ const Hikayat = (() => {
       if (t.dataset.hh != null) { H = HIKAYAT[+t.dataset.hh]; ke('hjalan'); return lukisJalan() }
       if (t.classList.contains('phb') || t.classList.contains('pn')) return Adegan.buka(+t.dataset.i);
       const k = t.dataset.hk; if (!k) return;
-      if (typeof Snd !== 'undefined') Snd.tone(500);
+      if (typeof Snd !== 'undefined') Snd.ui(1);
       if (k === 'tutup') { Lapis.tutup(); if (H) lukisJalan() }
       else if (k === 'babak') Adegan.maju(false);
       else if (k === 'langkau') Adegan.maju(true);

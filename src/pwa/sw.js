@@ -4,7 +4,7 @@ const CACHE = 'congkak-' + V;
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
-/* muzik: nama fail membawa cincangan isi, jadi cache ini kekal merentas versi (tidak dimuat turun semula) */
+/* muzik dan kesan bunyi: nama fail membawa cincangan isi, jadi cache ini kekal merentas versi (tidak dimuat turun semula) */
 const MUZIK = __MUZIK__, CMUZIK = 'congkak-muzik';
 
 self.addEventListener('install', e => {
@@ -51,7 +51,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
     if (res && (res.ok || res.type === 'opaque')) {
       const copy = res.clone();
-      caches.open(url.pathname.includes('/muzik/') ? CMUZIK : CACHE).then(c => c.put(r, copy));
+      caches.open(/\/(muzik|bunyi)\//.test(url.pathname) ? CMUZIK : CACHE).then(c => c.put(r, copy));
     }
     return res;
   }).catch(() => hit)));

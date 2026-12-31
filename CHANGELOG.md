@@ -5,6 +5,17 @@ Dijana daripada `src/changelog.json` oleh `tools/build.py`. **Jangan edit fail i
 Satu versi = satu penyiaran ke GitHub Pages yang mengubah apa yang pemain terima.
 Penyiaran yang hanya menukar ujian atau CI tidak diberi versi; penyiaran yang gagal tidak dikira.
 
+## 0.9.30 — Muzik dan Bunyi Baharu
+
+_2026-12-31_
+
+- Muzik latar baharu di menu, dalam perlawanan, dan dalam Kembara serta Hikayat. Pertarungan tikam kini ada lagu silat sendiri dengan gendang dan serunai.
+- Biji berbunyi seperti biji sebenar di atas kayu, dan lebih dalam bila jatuh ke rumah ibu. Bunyinya berubah-ubah supaya tidak berulang.
+- Bunyi baharu untuk rampasan, gong, tikam, tangkis, perisai dan setiap senjata pusaka.
+- Menang dan kalah ada muzik ringkas sendiri; lagu latar memberi laluan kemudian masuk semula.
+
+<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+
 ## 0.9.29 — Papan Lebih Kaya, Permainan Lebih Ringan
 
 _2026-12-23_
@@ -17,7 +28,7 @@ _2026-12-23_
 - Selepas menang, pahlawan belayar dengan perahu mengikut laluan air ke perhentian seterusnya.
 - Muzik latar baharu: tenang dengan gambus dan seruling di menu, rancak dengan kulintang dan rebana dalam perlawanan, dan epik dalam Kembara serta Hikayat.
 
-<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+<sub>sumber `75dc736` · penyiaran [51268321812](https://github.com/khairiladnand-iz-it/congkak-melayu/actions/runs/51268321812)</sub>
 
 ## 0.9.28 — Pemain Kelihatan dalam Lobi
 
