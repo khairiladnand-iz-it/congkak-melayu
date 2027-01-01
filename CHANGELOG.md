@@ -5,6 +5,17 @@ Dijana daripada `src/changelog.json` oleh `tools/build.py`. **Jangan edit fail i
 Satu versi = satu penyiaran ke GitHub Pages yang mengubah apa yang pemain terima.
 Penyiaran yang hanya menukar ujian atau CI tidak diberi versi; penyiaran yang gagal tidak dikira.
 
+## 0.9.31 — Bunyi Setiap Jurus dan Muzik Tradisional
+
+_2027-01-01_
+
+- Setiap jurus pahlawan dan jurus ganjaran kini ada bunyinya sendiri: 46 bunyi berlainan, daripada Keris Taming Sari hingga Takkan Melayu Hilang.
+- Balas Maut juga ada bunyi khas.
+- Muzik latar bergaya Melayu tradisional: lagu asli di menu, zapin dalam perlawanan, dan gamelan Melayu dalam Kembara serta Hikayat.
+- Muzik terus bertukar kepada gendang dan serunai sebaik sahaja biji ditikam, kemudian kembali ke lagu perlawanan.
+
+<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+
 ## 0.9.30 — Muzik dan Bunyi Baharu
 
 _2026-12-31_
@@ -14,7 +25,7 @@ _2026-12-31_
 - Bunyi baharu untuk rampasan, gong, tikam, tangkis, perisai dan setiap senjata pusaka.
 - Menang dan kalah ada muzik ringkas sendiri; lagu latar memberi laluan kemudian masuk semula.
 
-<sub>belum disiarkan (sumber akan diisi pada siaran berikutnya)</sub>
+<sub>sumber `196bb9c` · penyiaran [52894844425](https://github.com/khairiladnand-iz-it/congkak-melayu/actions/runs/52894844425)</sub>
 
 ## 0.9.29 — Papan Lebih Kaya, Permainan Lebih Ringan
 

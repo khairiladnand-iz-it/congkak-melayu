@@ -18,13 +18,19 @@ for(const n of['senja','riang','wira','silat'])chk(LAGU.u[n]&&LAGU.T[n]>20,`fail
 for(const[n,k]of[['biji_jatuh',5],['biji_rumah',3],['biji_kocak',2],['ui_tekan',3],['gendang',2]])for(let i=1;i<=k;i++)chk(BUNYI[n+'_'+i],`rakaman ${n}_${i}`);
 for(const n of['biji_tembak','gong','chime','whoosh','tikam','tangkis','perisai','naik_level','menang','kalah'])chk(BUNYI[n],`rakaman ${n}`);
 for(const w of SENJATA)chk(BUNYI['senjata_'+w.fx]&&PARAS.senjata[w.fx],`rakaman senjata ${w.fx}`);
+/* setiap jurus pahlawan dan jurus ganjaran ada rakaman sendiri; tiada dua jurus berkongsi bunyi */
+{const J=[...HEROES.slice(0,NBASE).flatMap(h=>h.sk),...GEM],N=J.map(s=>Snd.namaJurus(s));
+ J.forEach((s,i)=>chk(N[i]==='jurus_'+s.n.toLowerCase().replace(/[^a-z0-9]+/g,'_')&&BUNYI[N[i]],`rakaman jurus ${s.n}`));
+ chk(new Set(N).size===J.length&&J.length===46,`46 bunyi jurus berlainan (${new Set(N).size}/${J.length})`);chk(BUNYI.jurus_balas_maut,'rakaman Balas Maut');
+ for(const k in FXK)if(!GEM.some(g=>g.k===k)||Snd._jk[k])chk(BUNYI[Snd.namaJurus({n:'Jurus Ali',k})],`avatar sendiri: bunyi jenis ${k}`);
+ chk(BUNYI[Snd.namaJurus({n:'x',k:'entah'})],'jenis tidak dikenali ada sandaran')}
 /* REGRESI: laluan rakaman dengan nod tiruan ketat (stop sebelum start melontar ralat, seperti pelayar) */
 {const ctx0=Mus.ac,log=[];const P=()=>({setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){},value:0});
  const nod=()=>{let m=0;return{gain:P(),playbackRate:P(),connect(){},start(){m=1},stop(){if(!m)throw new Error('stop sebelum start')}}};
  const d0=Snd._d,ok0=Snd._ok;Snd._d=()=>({});Snd._ok=()=>true;const k=Object.getOwnPropertyDescriptor(Mus,'ctx');
  Object.defineProperty(Mus,'ctx',{configurable:true,get:()=>({currentTime:0,createBufferSource:nod,createGain:nod})});
  for(const n in BUNYI)Snd._b[n]={duration:n==='menang'?8.9:1};
- try{Snd.sow(7);Snd.knock(3);Snd.rumah(3);Snd.tembak(.2);Snd.ui(1);Snd.gong();Snd.drum('dung');Snd.chime();Snd.clang();Snd.whoosh();Snd.tikam(5);Snd.parry();Snd.block();Snd.level();Snd.lose();Snd.fanfare();Snd.padam();for(const w of SENJATA)Snd.senjata(w.fx)}
+ try{Snd.sow(7);Snd.knock(3);Snd.rumah(3);Snd.tembak(.2);Snd.ui(1);Snd.gong();Snd.drum('dung');Snd.chime();Snd.clang();Snd.whoosh();Snd.tikam(5);Snd.parry();Snd.block();Snd.level();Snd.lose();Snd.fanfare();Snd.padam();for(const w of SENJATA)Snd.senjata(w.fx);for(const s of HEROES[0].sk)Snd.jurus(s);Snd.balas()}
  catch(e){chk(false,'laluan rakaman: '+e.message)}
  Object.defineProperty(Mus,'ctx',k);Snd._d=d0;Snd._ok=ok0;Snd._b={};}
 Mus.set('kembara');chk(Mus.suasana==='kembara','suasana bertukar tanpa konteks audio');Mus.set('menu');

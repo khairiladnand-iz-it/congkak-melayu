@@ -1,6 +1,6 @@
 /* ===== ARAHAN AUDIO =====
-   Muzik latar: empat lagu bergelung (LAGU, dijana dengan ElevenLabs): senja = menu, riang = perlawanan,
-   wira = Kembara dan Hikayat, silat = duel. Kesan bunyi ialah rakaman (BUNYI); leitmotif, dan sandaran bila
+   Muzik latar: empat lagu Melayu tradisional bergelung (LAGU, dijana dengan ElevenLabs): senja = asli (menu),
+   riang = zapin (perlawanan), wira = gamelan Melayu (Kembara dan Hikayat), silat = gendang dan serunai (tikam). Kesan bunyi ialah rakaman (BUNYI); leitmotif, dan sandaran bila
    rakaman belum dimuat, disintesis di sini.
    Rantaian: lagu -> lbus -> pemampat; alat -> bas (mus/sfx) -> [kering + dewan(convolver)] -> pemampat -> keluar */
 const Mus=(()=>{
@@ -199,7 +199,7 @@ const Mus=(()=>{
                [5,4,3,2,0],[11,9,7,9,11],[0,2,4,2,0],[7,7,9,7,5,4],[9,7,5,4,7],[7,8,9,8,7,6,7]];
 
   /* paras lagu setiap suasana (fail pada -18 LUFS) */
-  const M={menu:{l:'senja',v:.46},game:{l:'riang',v:.42},kembara:{l:'wira',v:.46},win:{l:'riang',v:.55},duel:{l:'silat',v:.5}};
+  const M={menu:{l:'senja',v:.46},game:{l:'riang',v:.42},kembara:{l:'wira',v:.46},win:{l:'riang',v:.55},duel:{l:'silat',v:.6}};
   const LV=m=>M[m||mood].v*vol,LJ=()=>on&&!bisu?LV()*(1+.12*heat):0;
   /* asli: i–iv–V–i, i–VI–V–i (Dm, Gm, A, Bb) */
   const CH=[[0,3,7],[5,8,12],[7,11,14],[0,3,7],[0,3,7],[-4,0,3],[7,11,14],[0,3,7]];
@@ -220,12 +220,14 @@ const Mus=(()=>{
     if(!kini)return;const k=kini,X=L[k.n],T=LAGU.T[k.n],t=ctx.currentTime;kini=null;
     if(k.s){X.pos=(k.dari+t-k.t0)%T;k.g.gain.cancelScheduledValues(t);k.g.gain.setTargetAtTime(0,t,pudar/3);k.s.stop(t+pudar*1.6)}
   }
+  /* lagu tikam dinyahkod awal supaya ia masuk serta-merta pada tikam pertama, walau apa pun cara perlawanan dibuka */
+  const siapTikam=()=>{if(on&&(mood==='game'||mood==='kembara'))ambil('silat').catch(()=>{})};
   function main(pudar=1.2){
     const n=on&&M[mood].l;if(!n){henti(.5);return}
-    if(kini&&kini.n===n)return;henti(pudar);const k=kini={n};
+    if(kini&&kini.n===n){siapTikam();return}henti(pudar);const k=kini={n};
     ambil(n).then(b=>{if(kini!==k)return;const X=L[n],T=LAGU.T[n],t=ctx.currentTime+.03,s=k.s=ctx.createBufferSource(),g=k.g=ctx.createGain();X.guna=Date.now();
       s.buffer=b;s.loop=true;s.loopStart=LAGU.mula;s.loopEnd=LAGU.mula+T;k.dari=X.pos;k.t0=t;
-      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+pudar);s.connect(g);g.connect(lbus);s.start(t,LAGU.mula+X.pos)},
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+pudar);s.connect(g);g.connect(lbus);s.start(t,LAGU.mula+X.pos);siapTikam()},
       ()=>{if(kini===k)kini=null}); /* tiada rangkaian: senyap, cuba lagi pada sentuhan atau suasana seterusnya */
   }
   function tick(){
@@ -259,7 +261,7 @@ const Mus=(()=>{
     start(){ /* mesti dipanggil selepas sentuhan pengguna */
       if(!cfg.music)return;if(on){if(!kini&&M[mood].l)main();return}if(!ac())return;
       try{ctx.resume&&ctx.resume()}catch(e){}
-      bus();Snd.sedia();on=true;started=true;
+      bus();Snd.sedia();Snd.siapJurus();on=true;started=true;
       clearInterval(timer);timer=setInterval(tick,90);this._paras(.25);main(1.5)},
     stop(){if(cfg.mute)Snd.padam();if(!ctx||!lbus)return;on=false;clearInterval(timer);henti(.6);this._paras(.25)},
     set(m){if(!M[m]||m===mood)return;const o=mood;mood=m;
@@ -267,8 +269,7 @@ const Mus=(()=>{
       if(!on||!ctx)return;
       if(m!=='win'&&m!=='menu'){clearTimeout(bisu);bisu=0;Snd.padam()}
       if(m==='duel'&&L.silat)L.silat.pos=0; /* duel sentiasa bermula dari awal lagu */
-      this._paras(.18);main(m==='duel'?.25:o==='duel'?.7:1.2);
-      if(m==='game'||m==='kembara')ambil('silat').catch(()=>{})}, /* siap sebelum tikam pertama */
+      this._paras(.18);main(m==='duel'?.12:o==='duel'?.7:1.2)},
     get suasana(){return mood},kedudukan:n=>L[n]?L[n].pos:0,get lagu(){return kini&&kini.s?kini.n:null},laguUntuk:m=>M[m]&&M[m].l||null,
     gayaOf:i=>HG[i]||'asli',
     /* leitmotif pahlawan: motif pendek dalam alat gaya mereka */
@@ -292,7 +293,7 @@ const Mus=(()=>{
 
 /* ===== KESAN BUNYI: semuanya melalui bas sfx supaya sekata & bergema sama ===== */
 /* paras rakaman (puncak fail -3 dBFS), ditala terhadap bunyi sintetik asal dan lagu latar */
-const PARAS={biji:.3,rumah:.34,kocak:.34,tembak:.5,ui:.14,gong:2.6,gendang:.95,chime:.42,clang:1.6,whoosh:.38,tikam:1.25,tangkis:.42,perisai:.5,level:.45,kalah:.5,menang:.8,
+const PARAS={biji:.3,rumah:.34,kocak:.34,tembak:.5,ui:.14,gong:2.6,gendang:.95,chime:.42,clang:1.6,whoosh:.38,tikam:1.25,tangkis:.42,perisai:.5,jurus:.64,level:.45,kalah:.5,menang:.8,
   senjata:{luk:.42,cakar:.36,tusuk:.3,kilau:.34,tujah:.42,libas:.42,taming:1}};
 Object.assign(Snd,{
   /* had suara: isyarat biasa ditolak bila terlalu banyak dalam 100 ms (cth. taburan biji laju);
@@ -306,11 +307,28 @@ Object.assign(Snd,{
      _r memulangkan false dan bunyi sintetik yang asal mengambil alih, jadi tiada isyarat yang hilang. */
   _b:{},_akhir:{},_sd:0,
   sedia(){if(this._sd||typeof BUNYI==='undefined')return;const c=Mus.ac();if(!c||!c.decodeAudioData)return;this._sd=1;
-    for(const n in BUNYI){const u=BUNYI[n];
+    for(const n in BUNYI)if(!/^jurus_(?!balas)/.test(n))this._muat(n)},
+  /* nyahkod satu rakaman; kegagalan boleh dicuba lagi kemudian */
+  _jm:{},
+  _muat(n){if(typeof BUNYI==='undefined'||!BUNYI[n]||this._b[n]||this._jm[n])return;const c=Mus.ctx,u=BUNYI[n];if(!c||!c.decodeAudioData)return;this._jm[n]=1;
       (/^data:/.test(u)?Promise.resolve().then(()=>{const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer})
         :Promise.resolve().then(()=>fetch(u)).then(r=>{if(!r.ok)throw new Error('bunyi '+r.status);return r.arrayBuffer()}))
       .then(raw=>new Promise((ya,tak)=>{const p=c.decodeAudioData(raw,ya,tak);if(p&&p.catch)p.catch(tak)}))
-      .then(b=>{this._b[n]=b},()=>{})}},
+      .then(b=>{this._b[n]=b},()=>{this._jm[n]=0})},
+  /* ---------- jurus ----------
+     Setiap jurus ada rakamannya sendiri (jurus_<nama>). Hanya jurus dua pahlawan yang sedang bertarung dan jurus
+     ganjaran yang dipakai dinyahkod, supaya ingatan telefon tidak dipenuhi 46 rakaman. */
+  _jk:{multi:'keris_taming_sari',x:'amuk_jebat',rain:'panah_seribu',rings:'titah_menggegar',stamp:'gulungan_titah',stomp:'harimau_melaka',petals:'tarian_teratai',
+    ink:'tinta_bertuah',aura:'amuk_berdarah',wave:'ombak_perkasa'}, /* avatar sendiri: ikut jenis kesan */
+  namaJurus(sk){const n='jurus_'+String(sk&&sk.n||'').toLowerCase().replace(/[^a-z0-9]+/g,'_');
+    return typeof BUNYI!=='undefined'&&BUNYI[n]?n:'jurus_'+(this._jk[sk&&sk.k]||'amuk_jebat')},
+  siapJurus(){if(!Mus.ctx||Screen.cur!=='match')return;
+    for(const i of cfg.p)for(const s of(HEROES[i]&&HEROES[i].sk)||[])this._muat(this.namaJurus(s));
+    if(typeof GEM!=='undefined')for(const g of[Prof.d.gem,Prof.d.gem2])if(GEM[g])this._muat(this.namaJurus(GEM[g]))},
+  jurus(sk){if(!this._ok(true))return;const n=this.namaJurus(sk);Mus.duck(.45);if(this._r(n,PARAS.jurus))return;
+    this._muat(n);this.whoosh(.4);this.gong(82,.34)},
+  /* Balas Maut: tangkisan sempurna yang membalas */
+  balas(){if(!this._ok(true))return;Mus.duck(.45);if(this._r('jurus_balas_maut',PARAS.jurus))return;this.clang(.3);this.gong(150,.3)},
   /* mainkan rakaman n; k = bilangan variasi (rawak, tidak berulang berturut-turut) */
   _r(n,v,{k=0,r=1,t=0,d=0}={}){
     if(k){let i;do i=1+Math.floor(Math.random()*k);while(i===this._akhir[n]);this._akhir[n]=i;n+='_'+i}

@@ -353,7 +353,7 @@ const lnb=LN.map(l=>`<button class="lb3" data-w="${l.k}"${hAtk?'':' disabled'}><
         case'taming':DFX.ring(x,y,c,240);DFX.ring(x,y,c2,160);DFX.burst(x,y,c,30,640);DFX.burst(x,y,c2,20,520);fl(q('fl'),'fz');fl(q('ar'),'quake');break}
       if(Snd.senjata)Snd.senjata(W.fx);
       mkFx(q('fx'),'elp wfx',W.e,`--c:${c};--y:${22+Math.random()*30}%;--x:${-14+Math.random()*28}px`,800)};
-    t.hidden=false;t.classList.remove('fin','kofin','tlow','hplow');DFX.start(q('dcv'));Snd.gong(98,.34);setTimeout(()=>{if(!t.hidden&&Mus.motif)Mus.motif(ia)},620);Snd.drum('dung',.4);Mus.set('duel');Mus.hot(.4);
+    t.hidden=false;t.classList.remove('fin','kofin','tlow','hplow');DFX.start(q('dcv'));Snd.siapJurus();Snd.gong(98,.34);Snd.drum('dung',.4);Mus.set('duel');Mus.hot(.4);
     setTimeout(()=>{if(t.hidden)return;const[x,y]=DFX.at(q('vsb'));DFX.ring(x,y,'#ffd45a',220);DFX.burst(x,y,'#ffe9a0',26,520);fl(q('fl'),'fz');Snd.drum('tak',.3)},430);
     setTimeout(()=>{
       if(t.hidden)return;
@@ -490,7 +490,7 @@ const lnb=LN.map(l=>`<button class="lb3" data-w="${l.k}"${hAtk?'':' disabled'}><
         if(w){
           const c=document.createElement('div');c.className='cutin';c.style.setProperty('--cc',w.sk.c);
           c.innerHTML=`<img src="${IMGS[ia]}" alt=""><b>${esc(w.sk.n)}</b>`;t.appendChild(c);setTimeout(()=>c.remove(),950);
-          Snd.whoosh(.4);Snd.gong(82,.34);Mus.hot(.85);fl(q('fl'),'fz');DFX.lines(w.sk.c);
+          Snd.jurus(w.sk);Mus.hot(.85);fl(q('fl'),'fz');DFX.lines(w.sk.c);
           const fxd=FXK[w.sk.k](q('fx'),w.sk,{aura:()=>{q('fa').style.setProperty('--c',w.sk.c);fl(q('fa'),'aur')}});
           tel=Math.max(tel,(+fxd||0)+260);   /* biar kesan jurus habis dahulu sebelum hentaman */
         }else{mkFx(q('fx'),'pj',LN[L].e,'',520);mkFx(q('fx'),'slx','',`--rt:${-40+Math.random()*30}deg`,420)}
@@ -529,7 +529,7 @@ const lnb=LN.map(l=>`<button class="lb3" data-w="${l.k}"${hAtk?'':' disabled'}><
             if(balas){mD+=8;semD=0;stag=nw+1200;
               const c=document.createElement('div');c.className='cutin bal';c.style.setProperty('--cc','#7ad0ff');
               c.innerHTML=`<img src="${IMGS[iv]}" alt=""><b>BALAS MAUT</b>`;t.appendChild(c);setTimeout(()=>c.remove(),900);
-              Snd.clang(.3);Snd.gong(150,.3);fl(q('ar'),'quake')}}
+              Snd.balas();fl(q('ar'),'quake')}}
           else if(blk===1){nB++;mD+=2;mA-=1;semD+=18}
           else{nH++;if(w&&w.sp===3){mA+=5;nG++}else if(w){mA+=3;nS++}else{mA+=ac===2?2:1;if(ac===2)nT++}
             semD+=10;semA+=[12,22,34][ac]}

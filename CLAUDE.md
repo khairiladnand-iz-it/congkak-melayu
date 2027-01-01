@@ -241,15 +241,20 @@ pelorek atau memberi amaran: `World.look()` memilih ikut `THREE.REVISION`. Dulu 
 
 ## Audio
 
-Muzik latar (0.9.30) = empat lagu bergelung dalam `src/assets/muzik/`, dijana dengan ElevenLabs Music v2.5: `senja` = menu,
-`riang` = perlawanan biasa dan menang, `wira` = Kembara, Hikayat (halaman dan perlawanan), `silat` = duel (bermula dari awal setiap duel).
-Pengguna menolak biola/akordion sebagai muzik latar. Binaan web menyalin fail ke `dist/muzik/<nama>.<cincangan>.mp3` (dimuat bila perlu,
+Muzik latar (0.9.31) = empat lagu Melayu tradisional bergelung dalam `src/assets/muzik/`, dijana dengan ElevenLabs Music v2.5:
+`senja` = asli, menu; `riang` = zapin, perlawanan biasa dan menang; `wira` = gamelan Melayu, Kembara dan Hikayat; `silat` = gendang dan
+serunai, tikam (bermula dari awal setiap kali). Pengguna mahu gaya Melayu tradisional, dan menolak biola/akordion sebagai muzik latar.
+`Mus.set('duel')` dipanggil sebaik biji ditikam (`new_b.js`), dan `siapTikam()` menyahkod `silat` awal supaya tikam pertama pun tidak senyap. Binaan web menyalin fail ke `dist/muzik/<nama>.<cincangan>.mp3` (dimuat bila perlu,
 cache `congkak-muzik` dalam `sw.js`); `--single` membenamkannya sebagai data URI. `LAGU={mula,T,u}`; gelung `[mula, mula+T]`, `T` dalam
 `lagu.json` ialah bilangan bar genap, dan fail ada lebihan di kedua-dua hujung. Lagu baharu: ukur `T` semula, −18 LUFS dengan gandaan tetap.
 Paling banyak dua lagu dinyahkod serentak. Lagu berhenti ketika duel dan bersambung dari kedudukan yang sama.
 `tools/lagu.py` ialah penjana lagu sintetik 0.9.29 (rujukan sahaja; menjalankannya menimpa lagu semasa).
 
-Kesan bunyi = 32 rakaman ElevenLabs dalam `src/assets/bunyi/` (mono/stereo, puncak −3 dBFS), disuntik sebagai `BUNYI` dan disalin ke
+Jurus: `Snd.jurus(sk)` memainkan `bunyi/jurus_<nama>.mp3`, satu bagi setiap 36 jurus pahlawan dan 10 `GEM`; `Snd.balas()` = Balas Maut.
+Jurus baharu WAJIB ada failnya (ujian gagal jika tiada atau berkongsi). Avatar sendiri ikut jenis kesan (`Snd._jk`). Dinyahkod oleh
+`Snd.siapJurus()` untuk dua pahlawan di gelanggang dan gem yang dipakai sahaja. Leitmotif tidak lagi dimainkan di atas lagu tikam.
+
+Kesan bunyi lain = 32 rakaman ElevenLabs dalam `src/assets/bunyi/` (mono/stereo, puncak −3 dBFS), disuntik sebagai `BUNYI` dan disalin ke
 `dist/bunyi/`. `Snd.sedia()` memuat semuanya selepas sentuhan pertama; `Snd._r(nama, paras, {k,r,t,d})` memainkannya. Jika rakaman belum
 siap, setiap fungsi jatuh balik kepada bunyi sintetik asal. Paras dalam `PARAS`, ditala terhadap bunyi lama. Nama bernombor = variasi rawak.
 `Snd.rumah` = biji masuk rumah ibu, `Snd.tembak` = rampasan. Muzik menang/kalah memanggil `Mus.rehat(s)` supaya lagu latar senyap seketika;

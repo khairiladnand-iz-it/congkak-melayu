@@ -4,7 +4,7 @@ const Screen={cur:'menu',
   go(n){for(const x of['menu','setup','match'])document.getElementById(x).hidden=x!==n;document.body.dataset.screen=n;this.cur=n;World.setMode(n);
     /* kad dan dok meluncur masuk sekali; kelas dibuang supaya animasi sorak/aduh kad tidak terganggu */
     if(n==='match'){const m=document.getElementById('match');m.classList.add('masuk');setTimeout(()=>m.classList.remove('masuk'),900)}
-    Mus.set(n==='match'?((typeof Quest!=='undefined'&&Quest.bak!=null)?'kembara':'game'):'menu');MenuFx.set(n==='menu');
+    Mus.set(n==='match'?((typeof Quest!=='undefined'&&Quest.bak!=null)?'kembara':'game'):'menu');if(n==='match')Snd.siapJurus();MenuFx.set(n==='menu');
     if(typeof Lobi!=='undefined'&&Lobi.ready)Lobi.status(n==='match'?'main':'idle');
     if(n==='menu')document.getElementById('cont').hidden=!(Match.s&&!Match.s.over)}
 };
@@ -87,12 +87,14 @@ const Match={
         else if(e.t==='chain'){this._ch=(this._ch||1)+1;v[e.i]=0;this.render();Snd.whoosh(.25);this.say('Berlari… ambil biji dan teruskan!');await World.pick(e.i,420*sp)}
         else if(e.t==='nocap'){Snd.block();Fx.pop(e.i,'✋');this.say('Belum satu pusingan — biji belum melepasi rumah ibu, jadi tikam tidak dikira.');await sleep(620*sp)}
         else if(e.t==='capture'){
-          Snd.tikam(e.gain);Haptic.cap();World.slomo(2.1,520);s.caps[p]++;this.capN=(this.capN||0)+1;
+          /* muzik perlawanan bertukar kepada lagu tikam sebaik biji ditikam, bukan selepas gelanggang dibuka */
+          if(cfg.fight!=='skip')Mus.set('duel');Snd.tikam(e.gain);Haptic.cap();World.slomo(2.1,520);s.caps[p]++;this.capN=(this.capN||0)+1;
           if(this.owner(p)){Prof.d.cap=(Prof.d.cap|0)+1;if(e.gain>(Prof.d.best|0))Prof.d.best=e.gain;Quest.bump('cap',1,'add');Quest.bump('big',e.gain,'max')}
           /* mod mesej: peranti yang menyerang menentukan mata, peranti lawan hanya menayang semula */
           const mine2=Rules.store(n,1-p);
           const fx=Msg.on?(this.owner(p)?null:Msg.pullDuel()):null;
           const dz=await Duel.run(p,e.gain,fx)||{a:0,d:0,ko:false};
+          if(Mus.suasana==='duel')Mus.set(Quest.bak!=null?'kembara':'game');
           const bonus=dz.a|0,dbon=dz.d|0;Snd.gong(110,.3);
           if(Msg.on&&this.owner(p))Msg.pushDuel(dz);
           if(dz.ko&&this.owner(p)){Prof.d.ko=(Prof.d.ko|0)+1;Quest.bump('ko',1,'add')}
